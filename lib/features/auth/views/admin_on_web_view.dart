@@ -16,17 +16,19 @@ class AdminOnWebView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final VoidCallback backToSignIn =
+        onPrimary ??
+        () {
+          context.read<SessionController>().acknowledgeFailure();
+          context.go(AppRoutePaths.signIn);
+        };
     return StatusScreen(
+      onBack: backToSignIn,
       icon: LucideIcons.monitor,
       title: 'Vui lòng dùng bản web',
       message: message ?? 'Tài khoản quản trị chỉ sử dụng trên web.',
       primaryLabel: 'Quay lại đăng nhập',
-      onPrimary:
-          onPrimary ??
-          () {
-            context.read<SessionController>().acknowledgeFailure();
-            context.go(AppRoutePaths.signIn);
-          },
+      onPrimary: backToSignIn,
       iconBackground: AppColors.stone,
       iconColor: AppColors.ink,
     );

@@ -3,24 +3,40 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_spacing.dart';
 
 class AuthPage extends StatelessWidget {
-  const AuthPage({super.key, required this.child, this.busy = false});
+  const AuthPage({
+    super.key,
+    required this.child,
+    required this.onBack,
+    this.busy = false,
+  });
 
   final Widget child;
   final bool busy;
 
+  /// Runs when the system back button or gesture is used.
+  final VoidCallback onBack;
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.fromLTRB(
-            AppSpacing.page,
-            16,
-            AppSpacing.page,
-            28,
+    return PopScope<Object?>(
+      canPop: false,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop && !busy) {
+          onBack();
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: SingleChildScrollView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.page,
+              16,
+              AppSpacing.page,
+              28,
+            ),
+            child: _AuthPageScope(busy: busy, child: child),
           ),
-          child: _AuthPageScope(busy: busy, child: child),
         ),
       ),
     );

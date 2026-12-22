@@ -56,6 +56,13 @@ class _SignUpViewState extends State<SignUpView> {
     super.dispose();
   }
 
+  void _goBack() {
+    context.go(
+      AppRoutePaths.welcome,
+      extra: const AuthNavigationExtra(direction: AuthPageDirection.back),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final SignUpController signUp = context.watch<SignUpController>();
@@ -76,6 +83,7 @@ class _SignUpViewState extends State<SignUpView> {
         social.signIn(AuthMethod.google);
       },
       child: AuthPage(
+        onBack: _goBack,
         busy: busy,
         child: AutofillGroup(
           child: Column(
@@ -86,12 +94,7 @@ class _SignUpViewState extends State<SignUpView> {
                   signUp: true,
                   initialSignUp: widget.initialSignUp,
                   enabled: !busy,
-                  onBack: () => context.go(
-                    AppRoutePaths.welcome,
-                    extra: const AuthNavigationExtra(
-                      direction: AuthPageDirection.back,
-                    ),
-                  ),
+                  onBack: _goBack,
                   onChanged: (bool signUpTab) {
                     if (!signUpTab) {
                       context.go(

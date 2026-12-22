@@ -35,11 +35,19 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
     super.dispose();
   }
 
+  void _goBack() {
+    context.go(
+      AppRoutePaths.signIn,
+      extra: const AuthNavigationExtra(direction: AuthPageDirection.back),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final ForgotPasswordController controller = context
         .watch<ForgotPasswordController>();
     return AuthPage(
+      onBack: _goBack,
       busy: controller.busy,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -47,12 +55,7 @@ class _ForgotPasswordViewState extends State<ForgotPasswordView> {
           AuthBusyDimmed(
             child: RoundBackButton(
               enabled: !controller.busy,
-              onPressed: () => context.go(
-                AppRoutePaths.signIn,
-                extra: const AuthNavigationExtra(
-                  direction: AuthPageDirection.back,
-                ),
-              ),
+              onPressed: _goBack,
             ),
           ),
           const SizedBox(height: 24),

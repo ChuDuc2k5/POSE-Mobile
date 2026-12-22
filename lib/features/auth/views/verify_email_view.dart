@@ -26,6 +26,13 @@ class VerifyEmailView extends StatefulWidget {
 class _VerifyEmailViewState extends State<VerifyEmailView> {
   bool redirected = false;
 
+  void _goBack() {
+    context.go(
+      AppRoutePaths.signIn,
+      extra: const AuthNavigationExtra(direction: AuthPageDirection.back),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final VerifyEmailController controller = context
@@ -45,6 +52,7 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
         ? 'GỬI LẠI EMAIL'
         : 'GỬI LẠI SAU 00:${controller.seconds.toString().padLeft(2, '0')}';
     return AuthPage(
+      onBack: _goBack,
       busy: controller.busy,
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -59,12 +67,7 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
               child: AuthBusyDimmed(
                 child: RoundBackButton(
                   enabled: !controller.busy,
-                  onPressed: () => context.go(
-                    AppRoutePaths.signIn,
-                    extra: const AuthNavigationExtra(
-                      direction: AuthPageDirection.back,
-                    ),
-                  ),
+                  onPressed: _goBack,
                 ),
               ),
             ),

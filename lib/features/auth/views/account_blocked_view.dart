@@ -24,7 +24,14 @@ class AccountBlockedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final VoidCallback useOtherAccount =
+        onSecondary ??
+        () {
+          context.read<SessionController>().acknowledgeFailure();
+          context.go(AppRoutePaths.signIn);
+        };
     return StatusScreen(
+      onBack: useOtherAccount,
       icon: LucideIcons.shieldX,
       title: 'Không thể truy cập tài khoản',
       message:
@@ -33,12 +40,7 @@ class AccountBlockedView extends StatelessWidget {
       onPrimary:
           onPrimary ?? () => launchUrl(Uri.parse(const AppConfig().webBaseUrl)),
       secondaryLabel: 'Đăng nhập tài khoản khác',
-      onSecondary:
-          onSecondary ??
-          () {
-            context.read<SessionController>().acknowledgeFailure();
-            context.go(AppRoutePaths.signIn);
-          },
+      onSecondary: useOtherAccount,
       iconBackground: AppColors.accentSoft,
       iconColor: AppColors.accent,
     );

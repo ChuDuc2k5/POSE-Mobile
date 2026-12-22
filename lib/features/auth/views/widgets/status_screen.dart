@@ -42,94 +42,106 @@ class StatusScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: SafeArea(
-        child: LayoutBuilder(
-          builder: (BuildContext context, BoxConstraints constraints) {
-            return SingleChildScrollView(
-              padding: const EdgeInsets.all(24),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: (constraints.maxHeight - 48).clamp(
-                    0,
-                    double.infinity,
+    return PopScope<Object?>(
+      canPop: onBack == null,
+      onPopInvokedWithResult: (bool didPop, Object? result) {
+        if (!didPop) {
+          onBack?.call();
+        }
+      },
+      child: Scaffold(
+        body: SafeArea(
+          child: LayoutBuilder(
+            builder: (BuildContext context, BoxConstraints constraints) {
+              return SingleChildScrollView(
+                padding: const EdgeInsets.all(24),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: (constraints.maxHeight - 48).clamp(
+                      0,
+                      double.infinity,
+                    ),
                   ),
-                ),
-                child: IntrinsicHeight(
-                  child: Column(
-                    children: <Widget>[
-                      if (showBackButton)
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: RoundBackButton(onPressed: onBack),
-                        ),
-                      Expanded(
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: <Widget>[
-                              Entrance(
-                                pop: true,
-                                child: Container(
-                                  width: 104,
-                                  height: 104,
-                                  decoration: BoxDecoration(
-                                    color: iconBackground,
-                                    shape: BoxShape.circle,
+                  child: IntrinsicHeight(
+                    child: Column(
+                      children: <Widget>[
+                        if (showBackButton)
+                          Align(
+                            alignment: Alignment.centerLeft,
+                            child: RoundBackButton(onPressed: onBack),
+                          ),
+                        Expanded(
+                          child: Center(
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: <Widget>[
+                                Entrance(
+                                  pop: true,
+                                  child: Container(
+                                    width: 104,
+                                    height: 104,
+                                    decoration: BoxDecoration(
+                                      color: iconBackground,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      icon,
+                                      color: iconColor,
+                                      size: 42,
+                                    ),
                                   ),
-                                  child: Icon(icon, color: iconColor, size: 42),
                                 ),
-                              ),
-                              const SizedBox(height: 24),
-                              Entrance(
-                                index: 1,
-                                child: Text(
-                                  title,
-                                  style: AppTextStyles.heading,
-                                  textAlign: TextAlign.center,
+                                const SizedBox(height: 24),
+                                Entrance(
+                                  index: 1,
+                                  child: Text(
+                                    title,
+                                    style: AppTextStyles.heading,
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 8),
-                              Entrance(
-                                index: 2,
-                                child: Text(
-                                  message,
-                                  style: AppTextStyles.body,
-                                  textAlign: TextAlign.center,
+                                const SizedBox(height: 8),
+                                Entrance(
+                                  index: 2,
+                                  child: Text(
+                                    message,
+                                    style: AppTextStyles.body,
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 24),
-                      Entrance(
-                        index: 3,
-                        child: PrimaryButton(
-                          label: primaryLabel,
-                          onPressed: onPrimary,
-                        ),
-                      ),
-                      if (secondaryLabel != null) ...<Widget>[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 24),
                         Entrance(
-                          index: 4,
-                          child: SecondaryButton(
-                            label: secondaryLabel!,
-                            onPressed: onSecondary,
+                          index: 3,
+                          child: PrimaryButton(
+                            label: primaryLabel,
+                            onPressed: onPrimary,
                           ),
                         ),
+                        if (secondaryLabel != null) ...<Widget>[
+                          const SizedBox(height: 10),
+                          Entrance(
+                            index: 4,
+                            child: SecondaryButton(
+                              label: secondaryLabel!,
+                              onPressed: onSecondary,
+                            ),
+                          ),
+                        ],
+                        if (tertiary != null) ...<Widget>[
+                          const SizedBox(height: 8),
+                          Entrance(index: 5, child: tertiary!),
+                        ],
                       ],
-                      if (tertiary != null) ...<Widget>[
-                        const SizedBox(height: 8),
-                        Entrance(index: 5, child: tertiary!),
-                      ],
-                    ],
+                    ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
