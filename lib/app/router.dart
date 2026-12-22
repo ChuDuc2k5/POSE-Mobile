@@ -199,8 +199,15 @@ GoRouter createRouter(AppDependencies dependencies) {
                 routes: <RouteBase>[
                   GoRoute(
                     path: 'search',
-                    pageBuilder: (context, state) =>
-                        _motionPage(context, state, const SearchView()),
+                    pageBuilder: (context, state) => _motionPage(
+                      context,
+                      state,
+                      SearchView(
+                        initialQuery: state.extra is String
+                            ? state.extra! as String
+                            : null,
+                      ),
+                    ),
                   ),
                   GoRoute(
                     path: 'results',

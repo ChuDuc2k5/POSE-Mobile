@@ -5,8 +5,8 @@ void openProperty(BuildContext context, String id) {
   context.push('/properties/$id');
 }
 
-void openSearch(BuildContext context) {
-  context.push('/home/user/search');
+void openSearch(BuildContext context, {String? query}) {
+  context.push('/home/user/search', extra: query);
 }
 
 void openResults(BuildContext context, Object filters) {

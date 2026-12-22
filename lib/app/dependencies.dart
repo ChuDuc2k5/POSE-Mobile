@@ -23,9 +23,11 @@ class AppDependencies {
     required this.google,
     required this.facebook,
     required this.emailInbox,
+    SecureStore? store,
     PropertyService? properties,
     FavoritesController? favorites,
-  }) : properties = properties ?? PropertyService(api, config),
+  }) : store = store ?? FlutterSecureStore(const FlutterSecureStorage()),
+       properties = properties ?? PropertyService(api, config),
        favorites =
            favorites ??
            FavoritesController(properties ?? PropertyService(api, config));
@@ -37,14 +39,14 @@ class AppDependencies {
   final GoogleAuthService google;
   final FacebookAuthService facebook;
   final EmailInboxLauncher emailInbox;
+  final SecureStore store;
   final PropertyService properties;
   final FavoritesController favorites;
 
   factory AppDependencies.create() {
     const AppConfig config = AppConfig();
-    final SessionStorage sessionStorage = SessionStorage(
-      FlutterSecureStore(const FlutterSecureStorage()),
-    );
+    final SecureStore store = FlutterSecureStore(const FlutterSecureStorage());
+    final SessionStorage sessionStorage = SessionStorage(store);
     final ApiClient authClient = ApiClient(Dio(), config);
     final AuthApiService auth = AuthApiService(authClient);
     final GoogleAuthService google = GoogleAuthService(
@@ -67,6 +69,7 @@ class AppDependencies {
       google: google,
       facebook: FacebookAuthService(auth, const FlutterWebAuthenticator()),
       emailInbox: const PlatformEmailInboxLauncher(),
+      store: store,
       properties: properties,
       favorites: FavoritesController(properties),
     );
