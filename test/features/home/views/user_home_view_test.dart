@@ -10,7 +10,6 @@ import 'package:pose_mobile/features/property/views/property_detail_view.dart';
 import 'package:pose_mobile/features/property/views/widgets/property_image.dart';
 import 'package:pose_mobile/features/search/views/results_view.dart';
 import 'package:pose_mobile/features/search/views/search_view.dart';
-import 'package:pose_mobile/features/search/views/results_view.dart';
 import 'package:pose_mobile/features/home/views/widgets/home_chrome_widgets.dart';
 
 import '../../../support/app_harness.dart';
