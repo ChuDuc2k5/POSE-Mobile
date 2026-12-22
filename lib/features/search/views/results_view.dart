@@ -115,8 +115,9 @@ class _ResultsViewState extends State<ResultsView> {
   Future<void> _openSort() async {
     final PropertySort? selected = await showModalBottomSheet<PropertySort>(
       context: context,
+      useRootNavigator: true,
       backgroundColor: AppColors.surface,
-      builder: (_) => SafeArea(
+      builder: (BuildContext sheet) => SafeArea(
         child: ListView(
           shrinkWrap: true,
           padding: const EdgeInsets.symmetric(vertical: 12),
@@ -124,12 +125,12 @@ class _ResultsViewState extends State<ResultsView> {
             const ListTile(
               title: Text('Sắp xếp', style: AppTextStyles.heading),
             ),
-            if (_hasQuery) _sortOption(PropertySort.relevance),
-            _sortOption(PropertySort.newest),
-            _sortOption(PropertySort.priceAsc),
-            _sortOption(PropertySort.priceDesc),
-            _sortOption(PropertySort.areaAsc),
-            _sortOption(PropertySort.areaDesc),
+            if (_hasQuery) _sortOption(sheet, PropertySort.relevance),
+            _sortOption(sheet, PropertySort.newest),
+            _sortOption(sheet, PropertySort.priceAsc),
+            _sortOption(sheet, PropertySort.priceDesc),
+            _sortOption(sheet, PropertySort.areaAsc),
+            _sortOption(sheet, PropertySort.areaDesc),
           ],
         ),
       ),
@@ -141,13 +142,13 @@ class _ResultsViewState extends State<ResultsView> {
     if (_scroll.hasClients) _scroll.jumpTo(0);
   }
 
-  Widget _sortOption(PropertySort sort) {
+  Widget _sortOption(BuildContext sheet, PropertySort sort) {
     return ListTile(
       title: Text(sort.label),
       trailing: _effectiveSort == sort
           ? const Icon(LucideIcons.check, color: AppColors.accent)
           : null,
-      onTap: () => Navigator.pop(context, sort),
+      onTap: () => Navigator.pop(sheet, sort),
     );
   }
 

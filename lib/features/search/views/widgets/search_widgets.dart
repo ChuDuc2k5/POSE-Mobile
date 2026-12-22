@@ -281,12 +281,17 @@ class SuggestionList extends StatelessWidget {
         child: ListTile(
           contentPadding: EdgeInsets.zero,
           minVerticalPadding: 6,
-          leading: SizedBox(width: 56, height: 56, child: PropertyImage(url)),
+          leading: SizedBox(
+            width: 56,
+            height: 56,
+            child: PropertyImage(url, borderRadius: BorderRadius.circular(10)),
+          ),
           title: _highlight(property.name, query),
           subtitle: Text(
             '${property.location}${property.location.isEmpty ? '' : ' · '}${priceLabel(property)}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.caption,
           ),
           trailing: const Icon(LucideIcons.chevronRight, size: 18),
           onTap: () => onProperty(property.id),
@@ -315,7 +320,9 @@ class SuggestionList extends StatelessWidget {
         ),
       ),
       title: _highlight(title, query),
-      subtitle: subtitle == null ? null : Text(subtitle),
+      subtitle: subtitle == null
+          ? null
+          : Text(subtitle, style: AppTextStyles.caption),
       trailing: const Icon(LucideIcons.arrowUpRight, size: 18),
       onTap: onTap,
     );
@@ -387,7 +394,7 @@ Text _highlight(String value, String query) {
             (SearchTextSegment segment) => TextSpan(
               text: segment.text,
               style: segment.highlighted
-                  ? const TextStyle(fontWeight: FontWeight.w800)
+                  ? const TextStyle(fontWeight: FontWeight.w700)
                   : null,
             ),
           )
@@ -395,5 +402,6 @@ Text _highlight(String value, String query) {
     ),
     maxLines: 1,
     overflow: TextOverflow.ellipsis,
+    style: AppTextStyles.label.copyWith(fontWeight: FontWeight.w500),
   );
 }

@@ -411,7 +411,10 @@ void main() {
       await tester.tap(find.text('Căn hộ mới cập nhật 0'));
       await tester.pumpAndSettle();
       expect(find.byType(PropertyDetailView), findsOneWidget);
-      expect(find.text('latest-0'), findsOneWidget);
+      expect(
+        tester.widget<PropertyDetailView>(find.byType(PropertyDetailView)).id,
+        'latest-0',
+      );
     },
   );
 

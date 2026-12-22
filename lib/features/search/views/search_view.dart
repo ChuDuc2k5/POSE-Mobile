@@ -257,11 +257,19 @@ class _SearchViewState extends State<SearchView> {
         height: 52,
         child: PropertyImage(
           project.coverId == null ? null : service.imageUrl(project.coverId!),
+          borderRadius: BorderRadius.circular(10),
         ),
       ),
-      title: Text(project.name, maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: project.area == null ? null : Text(project.area!),
-      trailing: const Icon(LucideIcons.arrowUpRight, size: 18),
+      title: Text(
+        project.name,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTextStyles.label,
+      ),
+      subtitle: project.area == null
+          ? null
+          : Text(project.area!, style: AppTextStyles.caption),
+      trailing: const Icon(LucideIcons.chevronRight, size: 18),
       onTap: () => _useProject(project),
     );
   }
@@ -335,9 +343,8 @@ class _SearchViewState extends State<SearchView> {
     return ActionChip(
       label: Text(label),
       onPressed: onTap,
-      avatar: const Icon(LucideIcons.search, size: 15),
-      side: const BorderSide(color: AppColors.line),
-      backgroundColor: AppColors.surface,
+      side: BorderSide.none,
+      backgroundColor: AppColors.stone,
     );
   }
 }

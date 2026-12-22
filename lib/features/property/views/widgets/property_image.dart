@@ -33,10 +33,20 @@ class PropertyImageScope extends InheritedWidget {
 }
 
 class PropertyImage extends StatelessWidget {
-  const PropertyImage(this.url, {super.key, this.borderRadius});
+  const PropertyImage(
+    this.url, {
+    super.key,
+    this.borderRadius,
+    this.fit = BoxFit.cover,
+    this.backgroundColor = AppColors.stone,
+    this.cacheWidthMultiplier = 1,
+  });
 
   final String? url;
   final BorderRadius? borderRadius;
+  final BoxFit fit;
+  final Color backgroundColor;
+  final double cacheWidthMultiplier;
 
   @override
   Widget build(BuildContext context) {
@@ -45,20 +55,44 @@ class PropertyImage extends StatelessWidget {
         final double width = constraints.maxWidth.isFinite
             ? constraints.maxWidth
             : 320;
-        final int cacheWidth = (width * MediaQuery.devicePixelRatioOf(context))
-            .round()
-            .clamp(1, 4096);
-        final Widget image = PropertyImageScope.of(context)(
-          context,
-          url,
-          cacheWidth,
+        final int cacheWidth =
+            (width *
+                    MediaQuery.devicePixelRatioOf(context) *
+                    cacheWidthMultiplier)
+                .round()
+                .clamp(1, 4096);
+        final Widget image = _PropertyImageOptions(
+          fit: fit,
+          child: Builder(
+            builder: (BuildContext imageContext) => PropertyImageScope.of(
+              imageContext,
+            )(imageContext, url, cacheWidth),
+          ),
         );
         return ClipRRect(
           borderRadius: borderRadius ?? BorderRadius.zero,
-          child: ColoredBox(color: AppColors.stone, child: image),
+          child: ColoredBox(color: backgroundColor, child: image),
         );
       },
     );
+  }
+}
+
+class _PropertyImageOptions extends InheritedWidget {
+  const _PropertyImageOptions({required this.fit, required super.child});
+
+  final BoxFit fit;
+
+  static BoxFit of(BuildContext context) {
+    return context
+            .dependOnInheritedWidgetOfExactType<_PropertyImageOptions>()
+            ?.fit ??
+        BoxFit.cover;
+  }
+
+  @override
+  bool updateShouldNotify(_PropertyImageOptions oldWidget) {
+    return fit != oldWidget.fit;
   }
 }
 
@@ -68,7 +102,7 @@ Widget _networkImage(BuildContext context, String? url, int cacheWidth) {
   }
   return Image(
     image: ResizeImage.resizeIfNeeded(cacheWidth, null, NetworkImage(url)),
-    fit: BoxFit.cover,
+    fit: _PropertyImageOptions.of(context),
     frameBuilder:
         (
           BuildContext context,

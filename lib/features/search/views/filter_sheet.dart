@@ -22,6 +22,7 @@ Future<PropertyFilters?> showPropertyFilters(
   return showModalBottomSheet<PropertyFilters>(
     context: context,
     isScrollControlled: true,
+    useRootNavigator: true,
     backgroundColor: Colors.transparent,
     builder: (_) => _FilterSheet(
       service: resolved,

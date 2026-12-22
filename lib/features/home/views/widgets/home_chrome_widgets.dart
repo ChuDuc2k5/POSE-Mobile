@@ -125,8 +125,12 @@ class _HeroSurface extends StatelessWidget {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: <Color>[Colors.transparent, AppColors.heroOverlay],
-                stops: <double>[.2, 1],
+                colors: <Color>[
+                  AppColors.heroOverlay,
+                  Colors.transparent,
+                  AppColors.heroOverlay,
+                ],
+                stops: <double>[0, .32, 1],
               ),
             ),
           ),
@@ -141,7 +145,7 @@ class _HeroSurface extends StatelessWidget {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 348),
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 27, 20, 22),
+              padding: const EdgeInsets.fromLTRB(24, 27, 20, 40),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -634,7 +638,7 @@ class _AssistantChip extends StatelessWidget {
       label: Text(label),
       labelStyle: const TextStyle(color: AppColors.onDark, fontSize: 12),
       side: BorderSide(color: AppColors.onDarkMuted.withValues(alpha: .55)),
-      backgroundColor: Colors.transparent,
+      color: const WidgetStatePropertyAll<Color>(AppColors.deep),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
     );
   }

@@ -27,9 +27,7 @@ import '../features/auth/views/welcome_view.dart';
 import '../features/account/views/account_view.dart';
 import '../features/home/views/home_view.dart';
 import '../features/home/views/user_home_view.dart';
-import '../features/property/models/property_detail.dart';
 import '../features/property/models/property_filters.dart';
-import '../features/property/views/gallery_view.dart';
 import '../features/property/views/property_detail_view.dart';
 import '../features/search/views/results_view.dart';
 import '../features/search/views/search_view.dart';
@@ -67,6 +65,8 @@ String? sessionRedirect(SessionController session, String location) {
         (location.startsWith('/user/') ||
             location == AppRoutePaths.userHome ||
             location.startsWith('${AppRoutePaths.userHome}/') ||
+            location == '/search' ||
+            location == '/results' ||
             location.startsWith('/properties'))) {
       return AppRoutePaths.salesHome;
     }
@@ -197,30 +197,8 @@ GoRouter createRouter(AppDependencies dependencies) {
                 path: AppRoutePaths.userHome,
                 builder: (_, _) => const UserHomeView(),
                 routes: <RouteBase>[
-                  GoRoute(
-                    path: 'search',
-                    pageBuilder: (context, state) => _motionPage(
-                      context,
-                      state,
-                      SearchView(
-                        initialQuery: state.extra is String
-                            ? state.extra! as String
-                            : null,
-                      ),
-                    ),
-                  ),
-                  GoRoute(
-                    path: 'results',
-                    pageBuilder: (context, state) => _motionPage(
-                      context,
-                      state,
-                      ResultsView(
-                        filters: state.extra is PropertyFilters
-                            ? state.extra! as PropertyFilters
-                            : const PropertyFilters(),
-                      ),
-                    ),
-                  ),
+                  GoRoute(path: 'search', pageBuilder: _searchPage),
+                  GoRoute(path: 'results', pageBuilder: _resultsPage),
                 ],
               ),
             ],
@@ -268,6 +246,17 @@ GoRouter createRouter(AppDependencies dependencies) {
           ),
         ],
       ),
+      // The same two screens above the tabs, for pages opened from a listing.
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: '/search',
+        pageBuilder: _searchPage,
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: '/results',
+        pageBuilder: _resultsPage,
+      ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,
         path: '/properties/:id',
@@ -276,33 +265,28 @@ GoRouter createRouter(AppDependencies dependencies) {
           state,
           PropertyDetailView(id: state.pathParameters['id']!),
         ),
-        routes: <RouteBase>[
-          GoRoute(
-            parentNavigatorKey: rootNavigatorKey,
-            path: 'gallery',
-            pageBuilder: (context, state) {
-              final Object? extra = state.extra;
-              final List<PropertyMedia> images = extra is Map
-                  ? (extra['images'] is List
-                        ? (extra['images'] as List)
-                              .whereType<PropertyMedia>()
-                              .toList()
-                        : const <PropertyMedia>[])
-                  : const <PropertyMedia>[];
-              final int initialIndex =
-                  extra is Map && extra['startIndex'] is int
-                  ? extra['startIndex'] as int
-                  : 0;
-              return _motionPage(
-                context,
-                state,
-                GalleryView(images: images, initialIndex: initialIndex),
-              );
-            },
-          ),
-        ],
       ),
     ],
+  );
+}
+
+Page<void> _searchPage(BuildContext context, GoRouterState state) {
+  final Object? query = state.extra;
+  return _motionPage(
+    context,
+    state,
+    SearchView(initialQuery: query is String ? query : null),
+  );
+}
+
+Page<void> _resultsPage(BuildContext context, GoRouterState state) {
+  final Object? filters = state.extra;
+  return _motionPage(
+    context,
+    state,
+    ResultsView(
+      filters: filters is PropertyFilters ? filters : const PropertyFilters(),
+    ),
   );
 }
 

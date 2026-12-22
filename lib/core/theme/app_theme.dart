@@ -74,6 +74,7 @@ class AppTheme {
           ),
         ),
       ),
+      chipTheme: const ChipThemeData(shape: StadiumBorder()),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: AppColors.deep,
         contentTextStyle: GoogleFonts.beVietnamPro(color: AppColors.onDark),
