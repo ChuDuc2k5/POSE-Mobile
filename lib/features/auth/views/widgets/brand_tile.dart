@@ -1,7 +1,7 @@
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_text_styles.dart';
 
 class BrandTile extends StatelessWidget {
   const BrandTile({super.key});
@@ -13,15 +13,14 @@ class BrandTile extends StatelessWidget {
       height: 44,
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: AppColors.deep,
-        borderRadius: BorderRadius.circular(8),
-        border: const Border(
-          left: BorderSide(color: AppColors.accent, width: 2),
-        ),
+        color: AppColors.brandTile,
+        borderRadius: BorderRadius.circular(10),
       ),
-      child: Text(
-        'T',
-        style: AppTextStyles.mono(color: AppColors.onDark, fontSize: 16),
+      child: SvgPicture.asset(
+        'assets/images/terava_mark.svg',
+        width: 24,
+        height: 24,
+        semanticsLabel: 'TERAVA',
       ),
     );
   }

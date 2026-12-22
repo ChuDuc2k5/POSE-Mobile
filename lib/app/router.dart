@@ -5,6 +5,8 @@ import 'package:provider/single_child_widget.dart';
 
 import '../core/network/api_exception.dart';
 import '../core/router/app_routes.dart';
+import '../core/router/auth_navigation.dart';
+import '../core/theme/app_motion.dart';
 import '../features/auth/controllers/forgot_password_controller.dart';
 import '../features/auth/controllers/session_controller.dart';
 import '../features/auth/controllers/sign_in_controller.dart';
@@ -86,35 +88,66 @@ GoRouter createRouter(AppDependencies dependencies) {
       ),
       GoRoute(
         path: AppRoutePaths.welcome,
-        builder: (_, _) => const WelcomeView(),
+        pageBuilder: (context, state) => _motionPage(
+          context,
+          state,
+          const WelcomeView(),
+          direction: _navigationExtra(state)?.direction,
+        ),
       ),
       GoRoute(
         path: AppRoutePaths.signIn,
-        builder: (_, _) => _authProviders(dependencies, const SignInView()),
+        pageBuilder: (context, state) => _motionPage(
+          context,
+          state,
+          _authProviders(
+            dependencies,
+            SignInView(initialSignUp: _navigationExtra(state)?.initialSignUp),
+          ),
+          crossFade: _navigationExtra(state)?.initialSignUp != null,
+          direction: _navigationExtra(state)?.direction,
+        ),
       ),
       GoRoute(
         path: AppRoutePaths.signUp,
-        builder: (_, _) => _authProviders(dependencies, const SignUpView()),
+        pageBuilder: (context, state) => _motionPage(
+          context,
+          state,
+          _authProviders(
+            dependencies,
+            SignUpView(initialSignUp: _navigationExtra(state)?.initialSignUp),
+          ),
+          crossFade: _navigationExtra(state)?.initialSignUp != null,
+          direction: _navigationExtra(state)?.direction,
+        ),
       ),
       GoRoute(
         path: AppRoutePaths.forgotPassword,
-        builder: (_, _) => ChangeNotifierProvider(
-          create: (_) => ForgotPasswordController(dependencies.auth),
-          child: const ForgotPasswordView(),
+        pageBuilder: (context, state) => _motionPage(
+          context,
+          state,
+          ChangeNotifierProvider(
+            create: (_) => ForgotPasswordController(dependencies.auth),
+            child: const ForgotPasswordView(),
+          ),
+          direction: _navigationExtra(state)?.direction,
         ),
       ),
       GoRoute(
         path: AppRoutePaths.verifyEmail,
-        builder: (_, state) {
-          final String email = state.extra is String
-              ? state.extra! as String
-              : '';
-          return ChangeNotifierProvider(
-            create: (_) => VerifyEmailController(
-              dependencies.auth,
-              dependencies.emailInbox,
-            )..start(email),
-            child: const VerifyEmailView(),
+        pageBuilder: (context, state) {
+          final String email = _navigationExtra(state)?.email ?? '';
+          return _motionPage(
+            context,
+            state,
+            ChangeNotifierProvider(
+              create: (_) => VerifyEmailController(
+                dependencies.auth,
+                dependencies.emailInbox,
+              )..start(email),
+              child: const VerifyEmailView(),
+            ),
+            direction: _navigationExtra(state)?.direction,
           );
         },
       ),
@@ -160,4 +193,49 @@ Widget _authProviders(AppDependencies dependencies, Widget child) {
     ],
     child: child,
   );
+}
+
+Page<void> _motionPage(
+  BuildContext context,
+  GoRouterState state,
+  Widget child, {
+  bool crossFade = false,
+  AuthPageDirection? direction,
+}) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    child: child,
+    transitionDuration: AppMotion.duration(context, AppMotion.medium),
+    reverseTransitionDuration: AppMotion.duration(context, AppMotion.medium),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final Animation<double> fade = CurvedAnimation(
+        parent: animation,
+        curve: AppMotion.standard,
+      );
+      if (crossFade) {
+        return FadeTransition(opacity: fade, child: child);
+      }
+      return FadeTransition(
+        opacity: fade,
+        child: AnimatedBuilder(
+          animation: fade,
+          child: child,
+          builder: (_, Widget? child) => Transform.translate(
+            offset: Offset(
+              (direction == AuthPageDirection.back ? -12 : 12) *
+                  (1 - fade.value),
+              0,
+            ),
+            child: child,
+          ),
+        ),
+      );
+    },
+  );
+}
+
+AuthNavigationExtra? _navigationExtra(GoRouterState state) {
+  return state.extra is AuthNavigationExtra
+      ? state.extra! as AuthNavigationExtra
+      : null;
 }

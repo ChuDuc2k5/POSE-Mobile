@@ -157,7 +157,7 @@ void main() {
     for (final (String value, int expectedSegments, String? expectedLabel)
         in cases) {
       await tester.enterText(find.byType(TextField), value);
-      await tester.pump();
+      await tester.pumpAndSettle();
       final List<Container> segments = tester
           .widgetList<Container>(
             find.descendant(

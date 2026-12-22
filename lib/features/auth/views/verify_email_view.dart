@@ -4,9 +4,12 @@ import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/router/app_routes.dart';
+import '../../../core/router/auth_navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../../core/widgets/link_button.dart';
 import '../controllers/verify_email_controller.dart';
 import 'widgets/auth_alert.dart';
 import 'widgets/auth_page.dart';
@@ -30,7 +33,12 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
     if (controller.email.isEmpty && !redirected) {
       redirected = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) context.go(AppRoutePaths.signIn);
+        if (mounted) {
+          context.go(
+            AppRoutePaths.signIn,
+            extra: const AuthNavigationExtra(direction: AuthPageDirection.back),
+          );
+        }
       });
     }
     final String countdown = controller.seconds == 0
@@ -51,44 +59,62 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
               child: AuthBusyDimmed(
                 child: RoundBackButton(
                   enabled: !controller.busy,
-                  onPressed: () => context.go(AppRoutePaths.signIn),
+                  onPressed: () => context.go(
+                    AppRoutePaths.signIn,
+                    extra: const AuthNavigationExtra(
+                      direction: AuthPageDirection.back,
+                    ),
+                  ),
                 ),
               ),
             ),
             const SizedBox(height: 70),
-            const AuthBusyDimmed(
-              child: SizedBox(
-                width: 104,
-                height: 104,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: AppColors.accentSoft,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    LucideIcons.mail,
-                    color: AppColors.accent,
-                    size: 32,
+            const Entrance(
+              index: 0,
+              pop: true,
+              child: AuthBusyDimmed(
+                child: SizedBox(
+                  width: 104,
+                  height: 104,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: AppColors.accentSoft,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      LucideIcons.mail,
+                      color: AppColors.accent,
+                      size: 32,
+                    ),
                   ),
                 ),
               ),
             ),
             const SizedBox(height: 22),
-            const AuthBusyDimmed(child: MonoLabel('XÁC MINH')),
+            const Entrance(
+              index: 1,
+              child: AuthBusyDimmed(child: MonoLabel('XÁC MINH')),
+            ),
             const SizedBox(height: 8),
-            const AuthBusyDimmed(
-              child: Text(
-                'Kiểm tra hộp thư của bạn',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.heading,
+            const Entrance(
+              index: 1,
+              child: AuthBusyDimmed(
+                child: Text(
+                  'Kiểm tra hộp thư của bạn',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.heading,
+                ),
               ),
             ),
             const SizedBox(height: 8),
-            const AuthBusyDimmed(
-              child: Text(
-                'Xác minh email để hoàn tất đăng ký và bắt đầu hành trình của bạn.',
-                textAlign: TextAlign.center,
-                style: AppTextStyles.body,
+            const Entrance(
+              index: 1,
+              child: AuthBusyDimmed(
+                child: Text(
+                  'Xác minh email để hoàn tất đăng ký và bắt đầu hành trình của bạn.',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.body,
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -106,12 +132,15 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
               ),
             ),
             const SizedBox(height: 60),
-            AuthBusyDimmed(
-              active: controller.openingInbox || controller.busy,
-              child: PrimaryButton(
-                label: 'Mở ứng dụng email',
-                loading: controller.openingInbox || controller.busy,
-                onPressed: controller.openInbox,
+            Entrance(
+              index: 2,
+              child: AuthBusyDimmed(
+                active: controller.openingInbox || controller.busy,
+                child: PrimaryButton(
+                  label: 'Mở ứng dụng email',
+                  loading: controller.openingInbox || controller.busy,
+                  onPressed: controller.openInbox,
+                ),
               ),
             ),
             if (controller.successMessage != null) ...<Widget>[
@@ -128,53 +157,68 @@ class _VerifyEmailViewState extends State<VerifyEmailView> {
               AuthBusyDimmed(child: AuthAlert(message: controller.error!)),
             ],
             const SizedBox(height: 12),
-            if (controller.seconds == 0)
-              AuthBusyDimmed(
-                child: TextButton.icon(
-                  onPressed: controller.busy ? null : controller.resend,
-                  icon: const Icon(LucideIcons.mail, size: 16),
-                  label: const Text('Gửi lại email xác minh'),
-                ),
-              )
-            else
-              AuthBusyDimmed(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: <Widget>[
-                    const Icon(LucideIcons.mail, size: 16),
-                    const SizedBox(width: 8),
-                    const Flexible(child: Text('Gửi lại email xác minh')),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
+            Entrance(
+              index: 3,
+              child: Column(
+                children: <Widget>[
+                  if (controller.seconds == 0)
+                    AuthBusyDimmed(
+                      child: TextButton.icon(
+                        onPressed: controller.busy ? null : controller.resend,
+                        icon: const Icon(LucideIcons.mail, size: 16),
+                        label: const Text('Gửi lại email xác minh'),
                       ),
-                      decoration: BoxDecoration(
-                        color: AppColors.stone,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        countdown,
-                        style: AppTextStyles.mono(fontSize: 9),
+                    )
+                  else
+                    AuthBusyDimmed(
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: <Widget>[
+                          const Icon(LucideIcons.mail, size: 16),
+                          const SizedBox(width: 8),
+                          const Flexible(child: Text('Gửi lại email xác minh')),
+                          const SizedBox(width: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.stone,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Text(
+                              countdown,
+                              style: AppTextStyles.mono(fontSize: 9),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                ],
               ),
+            ),
             const SizedBox(height: 10),
-            AuthBusyDimmed(
-              child: TextButton(
-                onPressed: controller.busy
-                    ? null
-                    : () => context.go(AppRoutePaths.signIn),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: <Widget>[
-                    Icon(LucideIcons.arrowLeft, size: 16),
-                    SizedBox(width: 6),
-                    Flexible(child: Text('Quay lại đăng nhập')),
-                  ],
+            Entrance(
+              index: 4,
+              child: AuthBusyDimmed(
+                child: LinkButton(
+                  onPressed: controller.busy
+                      ? null
+                      : () => context.go(
+                          AppRoutePaths.signIn,
+                          extra: const AuthNavigationExtra(
+                            direction: AuthPageDirection.back,
+                          ),
+                        ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: <Widget>[
+                      MotionLinkArrow(direction: LinkArrowDirection.left),
+                      SizedBox(width: 6),
+                      Flexible(child: Text('Quay lại đăng nhập')),
+                    ],
+                  ),
                 ),
               ),
             ),

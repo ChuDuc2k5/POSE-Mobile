@@ -8,12 +8,14 @@ class AuthTopBar extends StatelessWidget {
     super.key,
     required this.signUp,
     required this.onChanged,
+    this.initialSignUp,
     this.onBack,
     this.enabled = true,
   });
 
   final bool signUp;
   final ValueChanged<bool> onChanged;
+  final bool? initialSignUp;
   final VoidCallback? onBack;
   final bool enabled;
 
@@ -26,6 +28,7 @@ class AuthTopBar extends StatelessWidget {
         Expanded(
           child: SegmentedTabs(
             signUp: signUp,
+            initialSignUp: initialSignUp,
             onChanged: enabled ? onChanged : (_) {},
           ),
         ),

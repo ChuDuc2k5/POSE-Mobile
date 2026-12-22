@@ -7,10 +7,13 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../../core/config/app_config.dart';
 import '../../../core/network/api_exception.dart';
 import '../../../core/router/app_routes.dart';
+import '../../../core/router/auth_navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_field.dart';
+import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/primary_button.dart';
+import '../../../core/widgets/link_button.dart';
 import '../controllers/auth_state.dart';
 import '../controllers/session_controller.dart';
 import '../controllers/sign_in_controller.dart';
@@ -27,7 +30,9 @@ import 'widgets/social_buttons.dart';
 import 'widgets/terms_checkbox.dart';
 
 class SignInView extends StatefulWidget {
-  const SignInView({super.key});
+  const SignInView({super.key, this.initialSignUp});
+
+  final bool? initialSignUp;
 
   @override
   State<SignInView> createState() => _SignInViewState();
@@ -115,131 +120,180 @@ class _SignInViewState extends State<SignInView> {
                   children: <Widget>[
                     AuthTopBar(
                       signUp: false,
+                      initialSignUp: widget.initialSignUp,
                       enabled: !busy,
-                      onBack: () => context.go(AppRoutePaths.welcome),
+                      onBack: () => context.go(
+                        AppRoutePaths.welcome,
+                        extra: const AuthNavigationExtra(
+                          direction: AuthPageDirection.back,
+                        ),
+                      ),
                       onChanged: (bool signUp) {
                         if (signUp) {
-                          context.go(AppRoutePaths.signUp);
+                          context.go(
+                            AppRoutePaths.signUp,
+                            extra: const AuthNavigationExtra(
+                              initialSignUp: false,
+                            ),
+                          );
                         }
                       },
                     ),
                     const SizedBox(height: 28),
-                    const BrandTile(),
-                    const SizedBox(height: 12),
-                    Text('Chào mừng trở lại.', style: AppTextStyles.heading),
-                    const SizedBox(height: 4),
-                    Text(
-                      'Đăng nhập để tiếp tục hành trình kết nối và quản lý tài khoản của bạn.',
-                      style: AppTextStyles.body,
+                    Entrance(
+                      index: 0,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          const BrandTile(),
+                          const SizedBox(height: 12),
+                          Text(
+                            'Chào mừng trở lại.',
+                            style: AppTextStyles.heading,
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            'Đăng nhập để tiếp tục hành trình kết nối và quản lý tài khoản của bạn.',
+                            style: AppTextStyles.body,
+                          ),
+                          if (social.formError != null) ...<Widget>[
+                            const SizedBox(height: 16),
+                            AuthAlert(message: social.formError!),
+                          ],
+                          if (restoreReason != null) ...<Widget>[
+                            const SizedBox(height: 16),
+                            AuthAlert(message: restoreReason!),
+                          ],
+                          if (signIn.formError != null) ...<Widget>[
+                            const SizedBox(height: 12),
+                            AuthAlert(message: signIn.formError!),
+                          ],
+                        ],
+                      ),
                     ),
-                    if (social.formError != null) ...<Widget>[
-                      const SizedBox(height: 16),
-                      AuthAlert(message: social.formError!),
-                    ],
-                    if (restoreReason != null) ...<Widget>[
-                      const SizedBox(height: 16),
-                      AuthAlert(message: restoreReason!),
-                    ],
-                    if (signIn.formError != null) ...<Widget>[
-                      const SizedBox(height: 12),
-                      AuthAlert(message: signIn.formError!),
-                    ],
                     const SizedBox(height: 20),
-                    AppField(
-                      label: 'Địa chỉ email',
-                      controller: email,
-                      icon: LucideIcons.mail,
-                      hint: 'ban@example.com',
-                      keyboardType: TextInputType.emailAddress,
-                      error: signIn.emailError,
-                      autofillHints: const <String>[AutofillHints.email],
-                      enabled: !social.busy && !signIn.busy,
-                    ),
-                    AppField(
-                      label: 'Mật khẩu',
-                      controller: password,
-                      icon: LucideIcons.lockKeyhole,
-                      hint: 'Nhập mật khẩu của bạn',
-                      obscure: obscure,
-                      toggle: () => setState(() => obscure = !obscure),
-                      onSubmitted: () => _submit(signIn),
-                      error: signIn.passwordError,
-                      autofillHints: const <String>[AutofillHints.password],
-                      enabled: !social.busy && !signIn.busy,
-                      trailingLabel: 'Quên mật khẩu?',
-                      onTrailing: () =>
-                          context.go(AppRoutePaths.forgotPassword),
+                    Entrance(
+                      index: 1,
+                      child: Column(
+                        children: <Widget>[
+                          AppField(
+                            label: 'Địa chỉ email',
+                            controller: email,
+                            icon: LucideIcons.mail,
+                            hint: 'ban@example.com',
+                            keyboardType: TextInputType.emailAddress,
+                            error: signIn.emailError,
+                            autofillHints: const <String>[AutofillHints.email],
+                            enabled: !social.busy && !signIn.busy,
+                          ),
+                          AppField(
+                            label: 'Mật khẩu',
+                            controller: password,
+                            icon: LucideIcons.lockKeyhole,
+                            hint: 'Nhập mật khẩu của bạn',
+                            obscure: obscure,
+                            toggle: () => setState(() => obscure = !obscure),
+                            onSubmitted: () => _submit(signIn),
+                            error: signIn.passwordError,
+                            autofillHints: const <String>[
+                              AutofillHints.password,
+                            ],
+                            enabled: !social.busy && !signIn.busy,
+                            trailingLabel: 'Quên mật khẩu?',
+                            onTrailing: () =>
+                                context.go(AppRoutePaths.forgotPassword),
+                          ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
-              AuthBusyDimmed(
-                active: signIn.busy,
-                child: PrimaryButton(
-                  label: 'Đăng nhập',
-                  loading: signIn.busy,
-                  showArrow: true,
-                  onPressed: busy ? null : () => _submit(signIn),
+              Entrance(
+                index: 2,
+                child: AuthBusyDimmed(
+                  active: signIn.busy,
+                  child: PrimaryButton(
+                    label: 'Đăng nhập',
+                    loading: signIn.busy,
+                    showArrow: true,
+                    onPressed: busy ? null : () => _submit(signIn),
+                  ),
                 ),
               ),
-              AuthBusyDimmed(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    const SizedBox(height: 16),
-                    const AuthDivider(),
-                    const SizedBox(height: 14),
-                    AuthSocialButtons(
-                      controller: social,
-                      enabled: !signIn.busy,
-                      onStart: () {
-                        signIn.clearFormError();
-                        if (mounted) {
-                          setState(() => restoreReason = null);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 14),
-                    TermsCheckbox(
-                      value: social.termsAccepted,
-                      error: social.termsError,
-                      compact: true,
-                      social: true,
-                      onChanged: social.busy ? (_) {} : social.setTerms,
-                      onTerms: _openTerms,
-                      onPrivacy: _openTerms,
-                    ),
-                    const SizedBox(height: 16),
-                    Center(
-                      child: TextButton(
-                        onPressed: busy
-                            ? null
-                            : () => context.go(AppRoutePaths.signUp),
-                        child: const Wrap(
-                          alignment: WrapAlignment.center,
-                          crossAxisAlignment: WrapCrossAlignment.center,
+              Entrance(
+                index: 3,
+                child: AuthBusyDimmed(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      const SizedBox(height: 16),
+                      const AuthDivider(),
+                      const SizedBox(height: 14),
+                      AuthSocialButtons(
+                        controller: social,
+                        enabled: !signIn.busy,
+                        onStart: () {
+                          signIn.clearFormError();
+                          if (mounted) {
+                            setState(() => restoreReason = null);
+                          }
+                        },
+                      ),
+                      const SizedBox(height: 14),
+                      TermsCheckbox(
+                        value: social.termsAccepted,
+                        error: social.termsError,
+                        compact: true,
+                        social: true,
+                        onChanged: social.busy ? (_) {} : social.setTerms,
+                        onTerms: _openTerms,
+                        onPrivacy: _openTerms,
+                      ),
+                      Entrance(
+                        index: 4,
+                        child: Column(
                           children: <Widget>[
-                            Text(
-                              'Chưa có tài khoản? ',
-                              style: TextStyle(color: AppColors.muted),
+                            const SizedBox(height: 16),
+                            Center(
+                              child: LinkButton(
+                                onPressed: busy
+                                    ? null
+                                    : () => context.go(AppRoutePaths.signUp),
+                                child: const Wrap(
+                                  alignment: WrapAlignment.center,
+                                  crossAxisAlignment: WrapCrossAlignment.center,
+                                  children: <Widget>[
+                                    Text(
+                                      'Chưa có tài khoản? ',
+                                      style: TextStyle(color: AppColors.muted),
+                                    ),
+                                    Text(
+                                      'Đăng ký ngay',
+                                      style: AppTextStyles.link,
+                                    ),
+                                    SizedBox(width: 5),
+                                    MotionLinkArrow(
+                                      direction: LinkArrowDirection.right,
+                                    ),
+                                  ],
+                                ),
+                              ),
                             ),
-                            Text('Đăng ký ngay', style: AppTextStyles.link),
-                            SizedBox(width: 5),
-                            Icon(LucideIcons.arrowRight, size: 16),
+                            const SizedBox(height: 4),
+                            Center(
+                              child: Text(
+                                'Tài khoản nhân viên Sales do quản trị viên cấp, đăng nhập bằng email công ty.',
+                                textAlign: TextAlign.center,
+                                style: AppTextStyles.caption,
+                              ),
+                            ),
                           ],
                         ),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Center(
-                      child: Text(
-                        'Tài khoản nhân viên Sales do quản trị viên cấp, đăng nhập bằng email công ty.',
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.caption,
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],

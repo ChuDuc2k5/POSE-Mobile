@@ -5,6 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/secondary_button.dart';
+import '../../../../core/widgets/entrance.dart';
 import 'brand_tile.dart';
 import 'round_back_button.dart';
 
@@ -66,47 +68,61 @@ class StatusScreen extends StatelessWidget {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
-                              Container(
-                                width: 104,
-                                height: 104,
-                                decoration: BoxDecoration(
-                                  color: iconBackground,
-                                  shape: BoxShape.circle,
+                              Entrance(
+                                pop: true,
+                                child: Container(
+                                  width: 104,
+                                  height: 104,
+                                  decoration: BoxDecoration(
+                                    color: iconBackground,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(icon, color: iconColor, size: 42),
                                 ),
-                                child: Icon(icon, color: iconColor, size: 42),
                               ),
                               const SizedBox(height: 24),
-                              Text(
-                                title,
-                                style: AppTextStyles.heading,
-                                textAlign: TextAlign.center,
+                              Entrance(
+                                index: 1,
+                                child: Text(
+                                  title,
+                                  style: AppTextStyles.heading,
+                                  textAlign: TextAlign.center,
+                                ),
                               ),
                               const SizedBox(height: 8),
-                              Text(
-                                message,
-                                style: AppTextStyles.body,
-                                textAlign: TextAlign.center,
+                              Entrance(
+                                index: 2,
+                                child: Text(
+                                  message,
+                                  style: AppTextStyles.body,
+                                  textAlign: TextAlign.center,
+                                ),
                               ),
                             ],
                           ),
                         ),
                       ),
                       const SizedBox(height: 24),
-                      PrimaryButton(label: primaryLabel, onPressed: onPrimary),
+                      Entrance(
+                        index: 3,
+                        child: PrimaryButton(
+                          label: primaryLabel,
+                          onPressed: onPrimary,
+                        ),
+                      ),
                       if (secondaryLabel != null) ...<Widget>[
                         const SizedBox(height: 10),
-                        SizedBox(
-                          width: double.infinity,
-                          height: 52,
-                          child: OutlinedButton(
+                        Entrance(
+                          index: 4,
+                          child: SecondaryButton(
+                            label: secondaryLabel!,
                             onPressed: onSecondary,
-                            child: Text(secondaryLabel!),
                           ),
                         ),
                       ],
                       if (tertiary != null) ...<Widget>[
                         const SizedBox(height: 8),
-                        tertiary!,
+                        Entrance(index: 5, child: tertiary!),
                       ],
                     ],
                   ),
@@ -240,50 +256,59 @@ class SocialSuccessScreen extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Stack(
-                clipBehavior: Clip.none,
-                children: <Widget>[
-                  CircleAvatar(
-                    radius: 36,
-                    backgroundColor: AppColors.stone,
-                    child: Text(initials, style: AppTextStyles.heading),
-                  ),
-                  Positioned(
-                    right: -2,
-                    bottom: -2,
-                    child: Container(
-                      width: 24,
-                      height: 24,
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(
-                        color: AppColors.surface,
-                        shape: BoxShape.circle,
-                      ),
-                      child: SvgPicture.asset(logo),
+              Entrance(
+                pop: true,
+                child: Stack(
+                  clipBehavior: Clip.none,
+                  children: <Widget>[
+                    CircleAvatar(
+                      radius: 36,
+                      backgroundColor: AppColors.stone,
+                      child: Text(initials, style: AppTextStyles.heading),
                     ),
-                  ),
-                ],
+                    Positioned(
+                      right: -2,
+                      bottom: -2,
+                      child: Container(
+                        width: 24,
+                        height: 24,
+                        padding: const EdgeInsets.all(4),
+                        decoration: const BoxDecoration(
+                          color: AppColors.surface,
+                          shape: BoxShape.circle,
+                        ),
+                        child: SvgPicture.asset(logo),
+                      ),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
-              const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: <Widget>[
-                  Icon(
-                    LucideIcons.badgeCheck,
-                    color: AppColors.success,
-                    size: 17,
-                  ),
-                  SizedBox(width: 5),
-                  Text(
-                    'Đã xác thực',
-                    style: TextStyle(color: AppColors.success),
-                  ),
-                ],
+              const Entrance(
+                index: 1,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: <Widget>[
+                    Icon(
+                      LucideIcons.badgeCheck,
+                      color: AppColors.success,
+                      size: 17,
+                    ),
+                    SizedBox(width: 5),
+                    Text(
+                      'Đã xác thực',
+                      style: TextStyle(color: AppColors.success),
+                    ),
+                  ],
+                ),
               ),
               const SizedBox(height: 12),
-              Text('Chào mừng, $name!', style: AppTextStyles.heading),
+              Entrance(
+                index: 2,
+                child: Text('Chào mừng, $name!', style: AppTextStyles.heading),
+              ),
               const SizedBox(height: 6),
-              Text(email, style: AppTextStyles.body),
+              Entrance(index: 2, child: Text(email, style: AppTextStyles.body)),
               const SizedBox(height: 16),
               TweenAnimationBuilder<double>(
                 duration: const Duration(seconds: 1),

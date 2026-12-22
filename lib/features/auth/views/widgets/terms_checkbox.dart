@@ -1,7 +1,9 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import 'field_error.dart';
 
@@ -29,9 +31,14 @@ class TermsCheckbox extends StatefulWidget {
   State<TermsCheckbox> createState() => _TermsCheckboxState();
 }
 
-class _TermsCheckboxState extends State<TermsCheckbox> {
+class _TermsCheckboxState extends State<TermsCheckbox>
+    with SingleTickerProviderStateMixin {
   late final TapGestureRecognizer _termsRecognizer;
   late final TapGestureRecognizer _privacyRecognizer;
+  late final AnimationController _popController = AnimationController(
+    vsync: this,
+    duration: AppMotion.fast,
+  );
 
   @override
   void initState() {
@@ -51,7 +58,20 @@ class _TermsCheckboxState extends State<TermsCheckbox> {
   void dispose() {
     _termsRecognizer.dispose();
     _privacyRecognizer.dispose();
+    _popController.dispose();
     super.dispose();
+  }
+
+  void _toggle() {
+    HapticFeedback.selectionClick();
+    if (AppMotion.reduced(context)) {
+      _popController.value = 1;
+    } else {
+      _popController
+        ..reset()
+        ..forward();
+    }
+    widget.onChanged(!widget.value);
   }
 
   @override
@@ -92,7 +112,7 @@ class _TermsCheckboxState extends State<TermsCheckbox> {
       label: 'Đồng ý với điều khoản',
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
-        onTap: () => widget.onChanged(!widget.value),
+        onTap: _toggle,
         child: SizedBox.square(
           dimension: 48,
           child: Align(

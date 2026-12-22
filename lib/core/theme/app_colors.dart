@@ -16,5 +16,6 @@ class AppColors {
   static const Color success = Color(0xFF2C5E4A);
   static const Color successSoft = Color(0xFFE3EDE8);
   static const Color facebook = Color(0xFF1877F2);
+  static const Color brandTile = Color(0xFF0F1B17);
   static const Color heroOverlay = Color(0xCC121210);
 }

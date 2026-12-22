@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
+import '../../../core/widgets/secondary_button.dart';
 import '../../auth/controllers/session_controller.dart';
 import '../../auth/models/role.dart';
 
@@ -62,7 +63,7 @@ class HomeView extends StatelessWidget {
               SizedBox(
                 width: double.infinity,
                 height: 52,
-                child: OutlinedButton(
+                child: SecondaryButton(
                   onPressed: session.signOut,
                   child: const Text('Đăng xuất'),
                 ),

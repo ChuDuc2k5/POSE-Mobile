@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/theme/app_motion.dart';
 import '../../../../core/theme/app_text_styles.dart';
 
 class PasswordStrength extends StatelessWidget {
@@ -21,21 +22,23 @@ class PasswordStrength extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  ...List<Widget>.generate(
-                    4,
-                    (int index) => Expanded(
-                      child: Container(
+                  ...List<Widget>.generate(4, (int index) {
+                    final Color targetColor = index < score
+                        ? AppColors.success
+                        : AppColors.stone;
+                    return Expanded(
+                      child: AnimatedContainer(
                         height: 4,
                         margin: EdgeInsets.only(right: index == 3 ? 0 : 4),
+                        duration: AppMotion.duration(context, AppMotion.fast),
+                        curve: AppMotion.standard,
                         decoration: BoxDecoration(
-                          color: index < score
-                              ? AppColors.success
-                              : AppColors.stone,
+                          color: targetColor,
                           borderRadius: BorderRadius.circular(4),
                         ),
                       ),
-                    ),
-                  ),
+                    );
+                  }),
                 ],
               ),
               const SizedBox(height: 4),
