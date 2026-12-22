@@ -28,6 +28,8 @@ class BookingDayPicker extends StatelessWidget {
           final bool active = _sameDay(day, selected);
           return Semantics(
             button: true,
+            excludeSemantics: true,
+            onTap: () => onSelected(day),
             selected: active,
             label: _accessibleDate(day),
             child: InkWell(

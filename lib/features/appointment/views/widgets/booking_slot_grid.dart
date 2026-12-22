@@ -33,46 +33,38 @@ class BookingSlotGrid extends StatelessWidget {
               .map((AppointmentSlot slot) {
                 final bool active = identical(slot, selected);
                 final bool enabled = slot.available;
-                return Semantics(
-                  button: true,
-                  enabled: enabled,
-                  label:
-                      '${_time(slot.vietnamStart)} - ${_time(slot.vietnamEnd)}',
-                  child: SizedBox(
-                    width: width,
-                    height: 46,
-                    child: OutlinedButton(
-                      onPressed: enabled ? () => onSelected(slot) : null,
-                      style: OutlinedButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(horizontal: 4),
-                        foregroundColor: active
-                            ? AppColors.onDark
-                            : AppColors.ink,
-                        backgroundColor: active
-                            ? AppColors.ink
-                            : AppColors.surface,
-                        side: BorderSide(
-                          color: active ? AppColors.ink : AppColors.line,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
+                return SizedBox(
+                  width: width,
+                  height: 46,
+                  child: OutlinedButton(
+                    onPressed: enabled ? () => onSelected(slot) : null,
+                    style: OutlinedButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 4),
+                      foregroundColor: active
+                          ? AppColors.onDark
+                          : AppColors.ink,
+                      backgroundColor: active
+                          ? AppColors.ink
+                          : AppColors.surface,
+                      side: BorderSide(
+                        color: active ? AppColors.ink : AppColors.line,
                       ),
-                      child: Text(
-                        '${_time(slot.vietnamStart)} - ${_time(slot.vietnamEnd)}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.caption.copyWith(
-                          color: active
-                              ? AppColors.onDark
-                              : enabled
-                              ? AppColors.ink
-                              : AppColors.muted,
-                          decoration: enabled
-                              ? null
-                              : TextDecoration.lineThrough,
-                          decorationColor: AppColors.muted,
-                        ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                    child: Text(
+                      '${_time(slot.vietnamStart)} - ${_time(slot.vietnamEnd)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.caption.copyWith(
+                        color: active
+                            ? AppColors.onDark
+                            : enabled
+                            ? AppColors.ink
+                            : AppColors.muted,
+                        decoration: enabled ? null : TextDecoration.lineThrough,
+                        decorationColor: AppColors.muted,
                       ),
                     ),
                   ),

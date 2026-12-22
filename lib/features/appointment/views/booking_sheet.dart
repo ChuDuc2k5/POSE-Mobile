@@ -249,16 +249,12 @@ class _BookingSheetState extends State<BookingSheet> {
         const Expanded(
           child: Text('Đặt lịch xem', style: AppTextStyles.heading),
         ),
-        Semantics(
-          button: true,
-          label: 'Đóng đặt lịch',
-          child: IconButton(
-            onPressed: _controller.isSending
-                ? null
-                : () => Navigator.of(context).pop(),
-            icon: const Icon(LucideIcons.x, size: 20),
-            tooltip: 'Đóng',
-          ),
+        IconButton(
+          onPressed: _controller.isSending
+              ? null
+              : () => Navigator.of(context).pop(),
+          icon: const Icon(LucideIcons.x, size: 20),
+          tooltip: 'Đóng đặt lịch',
         ),
       ],
     );
