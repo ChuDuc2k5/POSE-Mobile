@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
 
 import '../core/theme/app_theme.dart';
+import '../core/storage/secure_store.dart';
 import '../features/auth/controllers/session_controller.dart';
 import '../features/property/controllers/favorites_controller.dart';
 import '../features/property/services/property_service.dart';
@@ -55,6 +56,7 @@ class _TeravaAppState extends State<TeravaApp> {
           value: widget.dependencies.favorites,
         ),
         Provider<PropertyService>.value(value: widget.dependencies.properties),
+        Provider<SecureStore>.value(value: widget.dependencies.store),
       ],
       child: MaterialApp.router(
         title: 'TERAVA',
