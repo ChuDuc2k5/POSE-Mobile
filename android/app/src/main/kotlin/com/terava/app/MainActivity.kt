@@ -1,4 +1,4 @@
-package com.example.pose_mobile
+package com.terava.app
 
 import io.flutter.embedding.android.FlutterActivity
 

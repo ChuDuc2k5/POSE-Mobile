@@ -1,0 +1,13 @@
+abstract final class AppRoutePaths {
+  static const String splash = '/splash';
+  static const String offline = '/offline';
+  static const String welcome = '/welcome';
+  static const String signIn = '/auth/sign-in';
+  static const String signUp = '/auth/sign-up';
+  static const String forgotPassword = '/auth/forgot-password';
+  static const String verifyEmail = '/auth/verify-email';
+  static const String accountBlocked = '/account-blocked';
+  static const String adminOnWeb = '/admin-on-web';
+  static const String userHome = '/home/user';
+  static const String salesHome = '/home/sales';
+}
