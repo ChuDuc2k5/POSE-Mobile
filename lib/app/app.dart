@@ -1,9 +1,12 @@
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
 
 import '../core/theme/app_theme.dart';
 import '../features/auth/controllers/session_controller.dart';
+import '../features/property/controllers/favorites_controller.dart';
+import '../features/property/services/property_service.dart';
 import 'dependencies.dart';
 import 'router.dart';
 
@@ -18,11 +21,41 @@ class TeravaApp extends StatefulWidget {
 
 class _TeravaAppState extends State<TeravaApp> {
   late final router = createRouter(widget.dependencies);
+  String? _userId;
+
+  @override
+  void initState() {
+    super.initState();
+    _userId = widget.dependencies.sessions.session?.user.id;
+    widget.dependencies.sessions.addListener(_sessionChanged);
+  }
+
+  void _sessionChanged() {
+    final String? nextId = widget.dependencies.sessions.session?.user.id;
+    if (!widget.dependencies.sessions.isSignedIn || nextId != _userId) {
+      widget.dependencies.favorites.clear();
+    }
+    _userId = nextId;
+  }
+
+  @override
+  void dispose() {
+    widget.dependencies.sessions.removeListener(_sessionChanged);
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider<SessionController>.value(
-      value: widget.dependencies.sessions,
+    return MultiProvider(
+      providers: <SingleChildWidget>[
+        ChangeNotifierProvider<SessionController>.value(
+          value: widget.dependencies.sessions,
+        ),
+        ChangeNotifierProvider<FavoritesController>.value(
+          value: widget.dependencies.favorites,
+        ),
+        Provider<PropertyService>.value(value: widget.dependencies.properties),
+      ],
       child: MaterialApp.router(
         title: 'TERAVA',
         theme: AppTheme.light,

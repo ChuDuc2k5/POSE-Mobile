@@ -11,6 +11,8 @@ import '../features/auth/services/email_inbox_launcher.dart';
 import '../features/auth/services/facebook_auth_service.dart';
 import '../features/auth/services/google_auth_service.dart';
 import '../features/auth/services/session_storage.dart';
+import '../features/property/controllers/favorites_controller.dart';
+import '../features/property/services/property_service.dart';
 
 class AppDependencies {
   AppDependencies({
@@ -21,7 +23,12 @@ class AppDependencies {
     required this.google,
     required this.facebook,
     required this.emailInbox,
-  });
+    PropertyService? properties,
+    FavoritesController? favorites,
+  }) : properties = properties ?? PropertyService(api, config),
+       favorites =
+           favorites ??
+           FavoritesController(properties ?? PropertyService(api, config));
 
   final AppConfig config;
   final ApiClient api;
@@ -30,6 +37,8 @@ class AppDependencies {
   final GoogleAuthService google;
   final FacebookAuthService facebook;
   final EmailInboxLauncher emailInbox;
+  final PropertyService properties;
+  final FavoritesController favorites;
 
   factory AppDependencies.create() {
     const AppConfig config = AppConfig();
@@ -49,6 +58,7 @@ class AppDependencies {
       googleSignOut: google.signOut,
     );
     final ApiClient api = ApiClient(Dio(), config, tokenProvider: sessions);
+    final PropertyService properties = PropertyService(api, config);
     return AppDependencies(
       config: config,
       api: api,
@@ -57,6 +67,8 @@ class AppDependencies {
       google: google,
       facebook: FacebookAuthService(auth, const FlutterWebAuthenticator()),
       emailInbox: const PlatformEmailInboxLauncher(),
+      properties: properties,
+      favorites: FavoritesController(properties),
     );
   }
 }

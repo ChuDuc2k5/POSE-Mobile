@@ -18,15 +18,18 @@ class ApiException implements Exception {
     required this.message,
     this.status,
     this.code,
+    this.timedOut = false,
   });
 
   final ApiFailureKind kind;
   final String message;
   final int? status;
   final String? code;
+  final bool timedOut;
 
   bool get isNetworkFailure {
     return kind == ApiFailureKind.network ||
+        timedOut ||
         kind == ApiFailureKind.unavailable ||
         kind == ApiFailureKind.rateLimited ||
         (status != null && status! >= 500);

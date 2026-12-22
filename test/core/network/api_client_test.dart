@@ -228,7 +228,9 @@ void main() {
                 .having(
                   (ApiException error) => error.message,
                   'message',
-                  'Không có kết nối mạng. Vui lòng kiểm tra và thử lại.',
+                  type == DioExceptionType.sendTimeout
+                      ? 'Máy chủ phản hồi quá lâu. Vui lòng thử lại.'
+                      : 'Không có kết nối mạng. Vui lòng kiểm tra và thử lại.',
                 ),
           ),
         );
@@ -290,7 +292,7 @@ void main() {
           isA<ApiException>().having(
             (ApiException error) => error.message,
             'message',
-            'Dịch vụ tài khoản chưa khả dụng. Vui lòng thử lại sau.',
+            'Máy chủ chưa phản hồi. Vui lòng thử lại.',
           ),
         ),
       );

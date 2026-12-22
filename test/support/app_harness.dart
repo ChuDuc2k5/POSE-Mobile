@@ -68,6 +68,7 @@ class RecordingHttpClientAdapter implements HttpClientAdapter {
   late final existing.FakeHttpAdapter delegate;
 
   List<RequestOptions> get requests => delegate.requests;
+  final List<RequestOptions> catalogueRequests = <RequestOptions>[];
 
   @override
   Future<ResponseBody> fetch(
@@ -75,6 +76,11 @@ class RecordingHttpClientAdapter implements HttpClientAdapter {
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
   ) async {
+    if (options.path.startsWith('/catalog/') ||
+        options.path.startsWith('/mobile/catalog/') ||
+        options.path.startsWith('/properties/')) {
+      catalogueRequests.add(options);
+    }
     return delegate.fetch(options, requestStream, cancelFuture);
   }
 
@@ -198,11 +204,7 @@ class AppHarness {
     if (initialSession != null) {
       store.values[SessionStorage.key] = jsonEncode(initialSession.toJson());
     }
-    adapter = RecordingHttpClientAdapter(
-      handler ??
-          ((RequestOptions _) async =>
-              jsonResponse(<String, String>{'message': 'ok'})),
-    );
+    adapter = RecordingHttpClientAdapter(handler ?? _defaultHandler);
     final Dio dio = Dio()..httpClientAdapter = adapter;
     final AppConfig config = const AppConfig();
     client = ApiClient(dio, config);
@@ -243,6 +245,8 @@ class AppHarness {
 
   DateTime clock() => clockValue;
 
+  List<RequestOptions> get catalogueRequests => adapter.catalogueRequests;
+
   Future<void> pump(WidgetTester tester) async {
     unawaited(sessions.restore());
     await tester.pumpWidget(
@@ -255,6 +259,37 @@ class AppHarness {
     UrlLauncherPlatform.instance = previousUrlLauncher;
     sessions.dispose();
   }
+}
+
+Future<ResponseBody> _defaultHandler(RequestOptions options) async {
+  if (options.path == '/mobile/catalog/home') {
+    return jsonResponse(<String, dynamic>{
+      'total': 0,
+      'types': <dynamic>[],
+      'projects': <dynamic>[],
+      'latest': <dynamic>[],
+      'rent': <dynamic>[],
+    });
+  }
+  if (options.path == '/mobile/catalog/suggest') {
+    return jsonResponse(<String, dynamic>{
+      'projects': <dynamic>[],
+      'areas': <dynamic>[],
+      'properties': <dynamic>[],
+    });
+  }
+  if (options.path == '/mobile/catalog/search') {
+    return jsonResponse(<String, dynamic>{
+      'items': <dynamic>[],
+      'total': 0,
+      'page': 1,
+      'pageSize': 12,
+    });
+  }
+  if (options.path == '/customer/favorites/status') {
+    return jsonResponse(<String, dynamic>{'ids': <String>[]});
+  }
+  return jsonResponse(<String, String>{'message': 'ok'});
 }
 
 ResponseBody jsonResponse(Object body, {int statusCode = 200}) {

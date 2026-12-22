@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pose_mobile/features/auth/views/account_blocked_view.dart';
 import 'package:pose_mobile/features/auth/views/sign_in_view.dart';
-import 'package:pose_mobile/features/home/views/home_view.dart';
+import 'package:pose_mobile/features/shell/views/user_shell.dart';
 
 import '../../../support/app_harness.dart';
 
@@ -16,7 +16,10 @@ void main() {
       addTearDown(harness.dispose);
       await harness.pump(tester);
 
-      expect(find.byType(HomeView), findsOneWidget);
+      expect(find.byType(UserShell), findsOneWidget);
+      await tester.tap(find.text('Tài khoản'));
+      await tester.pumpAndSettle();
+      expect(find.text('Minh Anh'), findsOneWidget);
       expect(find.text('Khách hàng'), findsOneWidget);
       expect(harness.adapter.requests, isEmpty);
     },
@@ -35,7 +38,7 @@ void main() {
     addTearDown(harness.dispose);
     await harness.pump(tester);
 
-    expect(find.byType(HomeView), findsOneWidget);
+    expect(find.byType(UserShell), findsOneWidget);
     expect(harness.adapter.requests, hasLength(1));
     expect(harness.adapter.requests.single.data, <String, String>{
       'refreshToken': 'refresh-token',
@@ -66,7 +69,7 @@ void main() {
     await tester.tap(find.widgetWithText(ElevatedButton, 'Thử lại'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(HomeView), findsOneWidget);
+    expect(find.byType(UserShell), findsOneWidget);
     expect(harness.store.values.values.single, contains('retried-access'));
   });
 
@@ -138,6 +141,8 @@ void main() {
         return jsonResponse(<String, String>{'message': 'ok'});
       };
 
+      await tester.tap(find.text('Tài khoản'));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(OutlinedButton, 'Đăng xuất'));
       await tester.pumpAndSettle();
 

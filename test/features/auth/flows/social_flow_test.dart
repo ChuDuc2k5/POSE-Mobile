@@ -8,6 +8,7 @@ import 'package:pose_mobile/features/auth/views/sign_in_view.dart';
 import 'package:pose_mobile/features/auth/views/widgets/auth_alert.dart';
 import 'package:pose_mobile/features/auth/views/widgets/auth_page.dart';
 import 'package:pose_mobile/features/auth/views/widgets/status_screen.dart';
+import 'package:pose_mobile/features/shell/views/user_shell.dart';
 
 import '../../../support/app_harness.dart';
 
@@ -40,7 +41,7 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
           await tester.pumpAndSettle();
 
-          expect(find.text('Khách hàng'), findsOneWidget);
+          expect(find.byType(UserShell), findsOneWidget);
           final RequestOptions request = harness.adapter.requests.singleWhere(
             (RequestOptions value) => value.path.endsWith(
               provider == 'Google'
@@ -394,7 +395,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
-    expect(find.text('Khách hàng'), findsOneWidget);
+    expect(find.byType(UserShell), findsOneWidget);
   });
 }
 

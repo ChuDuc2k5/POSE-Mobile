@@ -10,4 +10,8 @@ abstract final class AppRoutePaths {
   static const String adminOnWeb = '/admin-on-web';
   static const String userHome = '/home/user';
   static const String salesHome = '/home/sales';
+  static const String notifications = '/user/notifications';
+  static const String assistant = '/user/assistant';
+  static const String messages = '/user/messages';
+  static const String account = '/user/account';
 }

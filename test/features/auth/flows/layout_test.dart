@@ -376,7 +376,7 @@ Future<void> _checkMainControl(WidgetTester tester, LayoutState state) async {
       'Quay lại đăng nhập',
     ),
     LayoutState.offline => find.widgetWithText(ElevatedButton, 'Thử lại'),
-    LayoutState.userHome ||
+    LayoutState.userHome => find.text('Trang chủ'),
     LayoutState.salesHome => find.widgetWithText(OutlinedButton, 'Đăng xuất'),
     LayoutState.verifying || LayoutState.success => null,
   };

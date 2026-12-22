@@ -19,8 +19,12 @@ class ApiClient {
   final TokenProvider? tokenProvider;
   Future<bool>? _refreshing;
 
-  Future<Map<String, dynamic>> get(String path) {
-    return _send('GET', path);
+  Future<Map<String, dynamic>> get(String path, {Map<String, String>? query}) {
+    return _send('GET', path, query: query);
+  }
+
+  Future<Map<String, dynamic>> put(String path) {
+    return _send('PUT', path);
   }
 
   Future<Map<String, dynamic>> post(
@@ -47,6 +51,7 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
     String? tokenOverride,
+    Map<String, String>? query,
     bool retried = false,
   }) async {
     final bool authEndpoint = _isAuthEndpoint(path);
@@ -61,6 +66,7 @@ class ApiClient {
       final Response<dynamic> response = await dio.request<dynamic>(
         path,
         data: body,
+        queryParameters: query,
         options: Options(
           method: method,
           headers: <String, String>{
@@ -83,16 +89,17 @@ class ApiClient {
             path,
             body: body,
             tokenOverride: currentToken,
+            query: query,
             retried: true,
           );
         }
         final bool refreshed = await _refreshToken();
         if (refreshed && tokenProvider?.accessToken != null) {
-          return _send(method, path, body: body, retried: true);
+          return _send(method, path, body: body, query: query, retried: true);
         }
         throw _unauthorized();
       }
-      throw _mapDioException(exception);
+      throw _mapDioException(exception, authEndpoint);
     } on ApiException {
       rethrow;
     } catch (_) {
@@ -182,7 +189,7 @@ class ApiClient {
     );
   }
 
-  ApiException _mapDioException(DioException exception) {
+  ApiException _mapDioException(DioException exception, bool authEndpoint) {
     final int? status = exception.response?.statusCode;
     final dynamic data = exception.response?.data;
     final Map<Object?, Object?>? errorData = data is Map ? data : null;
@@ -195,10 +202,18 @@ class ApiClient {
     final ApiFailureKind kind = _failureKind(status, code, message, exception);
     return ApiException(
       kind: kind,
-      message: message ?? _defaultMessage(kind, status),
+      message:
+          message ?? _defaultMessage(kind, status, authEndpoint, exception),
       status: status,
       code: code,
+      timedOut: _isTimeout(exception),
     );
+  }
+
+  bool _isTimeout(DioException exception) {
+    return exception.type == DioExceptionType.connectionTimeout ||
+        exception.type == DioExceptionType.receiveTimeout ||
+        exception.type == DioExceptionType.sendTimeout;
   }
 
   ApiFailureKind _failureKind(
@@ -245,13 +260,22 @@ class ApiClient {
     return ApiFailureKind.unknown;
   }
 
-  String _defaultMessage(ApiFailureKind kind, int? status) {
+  String _defaultMessage(
+    ApiFailureKind kind,
+    int? status,
+    bool authEndpoint,
+    DioException exception,
+  ) {
+    if (_isTimeout(exception)) {
+      return 'Máy chủ phản hồi quá lâu. Vui lòng thử lại.';
+    }
     if (kind == ApiFailureKind.network) {
       return 'Không có kết nối mạng. Vui lòng kiểm tra và thử lại.';
     }
-    if (kind == ApiFailureKind.unavailable ||
-        (status != null && status >= 500)) {
-      return 'Dịch vụ tài khoản chưa khả dụng. Vui lòng thử lại sau.';
+    if (status != null && status >= 500) {
+      return authEndpoint
+          ? 'Dịch vụ tài khoản chưa khả dụng. Vui lòng thử lại sau.'
+          : 'Máy chủ chưa phản hồi. Vui lòng thử lại.';
     }
     return 'Dữ liệu từ máy chủ không hợp lệ.';
   }

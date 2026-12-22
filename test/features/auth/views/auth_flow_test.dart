@@ -16,6 +16,7 @@ import 'package:pose_mobile/features/auth/controllers/session_controller.dart';
 import 'package:pose_mobile/features/auth/views/sign_in_view.dart';
 import 'package:pose_mobile/features/auth/views/verify_email_view.dart';
 import 'package:pose_mobile/features/home/views/home_view.dart';
+import 'package:pose_mobile/features/shell/views/user_shell.dart';
 import 'package:pose_mobile/core/widgets/social_button.dart';
 
 import '../../../support/test_doubles.dart';
@@ -37,7 +38,10 @@ void main() {
     await tester.tap(find.text('Đăng nhập').last);
     await tester.pumpAndSettle();
 
-    expect(find.byType(HomeView), findsOneWidget);
+    expect(find.byType(UserShell), findsOneWidget);
+    await tester.tap(find.text('Tài khoản'));
+    await tester.pumpAndSettle();
+    expect(find.text('Minh Anh'), findsOneWidget);
     expect(find.text('Khách hàng'), findsOneWidget);
     expect(find.text('user@example.com'), findsOneWidget);
   });
@@ -129,7 +133,7 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpAndSettle();
 
-    expect(find.byType(HomeView), findsOneWidget);
+    expect(find.byType(UserShell), findsOneWidget);
   });
 
   testWidgets('sign-up sends the exact body and opens A4', (
@@ -218,7 +222,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
-    expect(find.byType(HomeView), findsOneWidget);
+    expect(find.byType(UserShell), findsOneWidget);
   });
 
   testWidgets('Facebook sign-in from A3 reaches the signed-in home', (
@@ -244,7 +248,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
-    expect(find.byType(HomeView), findsOneWidget);
+    expect(find.byType(UserShell), findsOneWidget);
   });
 
   testWidgets('sign-out from home sends the token and returns to Welcome', (
@@ -260,6 +264,8 @@ void main() {
     await _openSignIn(tester);
     await _fillSignIn(tester, 'user@example.com', 'password');
     await tester.tap(find.byType(ElevatedButton).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Tài khoản'));
     await tester.pumpAndSettle();
     await tester.tap(find.byType(OutlinedButton).last);
     await tester.pumpAndSettle();

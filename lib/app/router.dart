@@ -1,4 +1,5 @@
 import 'package:go_router/go_router.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
@@ -23,7 +24,17 @@ import '../features/auth/views/sign_up_view.dart';
 import '../features/auth/views/splash_view.dart';
 import '../features/auth/views/verify_email_view.dart';
 import '../features/auth/views/welcome_view.dart';
+import '../features/account/views/account_view.dart';
 import '../features/home/views/home_view.dart';
+import '../features/home/views/user_home_view.dart';
+import '../features/property/models/property_detail.dart';
+import '../features/property/models/property_filters.dart';
+import '../features/property/views/gallery_view.dart';
+import '../features/property/views/property_detail_view.dart';
+import '../features/search/views/results_view.dart';
+import '../features/search/views/search_view.dart';
+import '../features/shell/views/user_shell.dart';
+import '../features/shell/views/coming_soon_view.dart';
 import 'dependencies.dart';
 
 String? sessionRedirect(SessionController session, String location) {
@@ -52,6 +63,16 @@ String? sessionRedirect(SessionController session, String location) {
     return authRoute ? null : AppRoutePaths.welcome;
   }
   if (session.status == SessionStatus.signedIn) {
+    if (session.role == UserRole.sales &&
+        (location.startsWith('/user/') ||
+            location == AppRoutePaths.userHome ||
+            location.startsWith('${AppRoutePaths.userHome}/') ||
+            location.startsWith('/properties'))) {
+      return AppRoutePaths.salesHome;
+    }
+    if (session.role == UserRole.user && location == AppRoutePaths.salesHome) {
+      return AppRoutePaths.userHome;
+    }
     if (authRoute ||
         location == AppRoutePaths.offline ||
         location == AppRoutePaths.splash ||
@@ -73,7 +94,10 @@ String? sessionRedirect(SessionController session, String location) {
 
 GoRouter createRouter(AppDependencies dependencies) {
   final SessionController session = dependencies.sessions;
+  final GlobalKey<NavigatorState> rootNavigatorKey =
+      GlobalKey<NavigatorState>();
   return GoRouter(
+    navigatorKey: rootNavigatorKey,
     initialLocation: AppRoutePaths.splash,
     refreshListenable: session,
     redirect: (_, state) => sessionRedirect(session, state.uri.path),
@@ -160,12 +184,116 @@ GoRouter createRouter(AppDependencies dependencies) {
         builder: (_, _) => const AdminOnWebView(),
       ),
       GoRoute(
-        path: AppRoutePaths.userHome,
-        builder: (_, _) => const HomeView(role: UserRole.user),
-      ),
-      GoRoute(
         path: AppRoutePaths.salesHome,
         builder: (_, _) => const HomeView(role: UserRole.sales),
+      ),
+      StatefulShellRoute.indexedStack(
+        builder: (context, state, navigationShell) =>
+            UserShell(navigationShell: navigationShell),
+        branches: <StatefulShellBranch>[
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutePaths.userHome,
+                builder: (_, _) => const UserHomeView(),
+                routes: <RouteBase>[
+                  GoRoute(
+                    path: 'search',
+                    pageBuilder: (context, state) =>
+                        _motionPage(context, state, const SearchView()),
+                  ),
+                  GoRoute(
+                    path: 'results',
+                    pageBuilder: (context, state) => _motionPage(
+                      context,
+                      state,
+                      ResultsView(
+                        filters: state.extra is PropertyFilters
+                            ? state.extra! as PropertyFilters
+                            : const PropertyFilters(),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutePaths.notifications,
+                builder: (_, _) => const ComingSoonView(
+                  icon: LucideIcons.bell,
+                  title: 'Thông báo',
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutePaths.assistant,
+                builder: (_, _) => const ComingSoonView(
+                  icon: LucideIcons.sparkles,
+                  title: 'Trợ lý AI',
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutePaths.messages,
+                builder: (_, _) => const ComingSoonView(
+                  icon: LucideIcons.messageCircle,
+                  title: 'Tin nhắn',
+                ),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: <RouteBase>[
+              GoRoute(
+                path: AppRoutePaths.account,
+                builder: (_, _) => const AccountView(),
+              ),
+            ],
+          ),
+        ],
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: '/properties/:id',
+        pageBuilder: (context, state) => _motionPage(
+          context,
+          state,
+          PropertyDetailView(id: state.pathParameters['id']!),
+        ),
+        routes: <RouteBase>[
+          GoRoute(
+            parentNavigatorKey: rootNavigatorKey,
+            path: 'gallery',
+            pageBuilder: (context, state) {
+              final Object? extra = state.extra;
+              final List<PropertyMedia> images = extra is Map
+                  ? (extra['images'] is List
+                        ? (extra['images'] as List)
+                              .whereType<PropertyMedia>()
+                              .toList()
+                        : const <PropertyMedia>[])
+                  : const <PropertyMedia>[];
+              final int initialIndex =
+                  extra is Map && extra['startIndex'] is int
+                  ? extra['startIndex'] as int
+                  : 0;
+              return _motionPage(
+                context,
+                state,
+                GalleryView(images: images, initialIndex: initialIndex),
+              );
+            },
+          ),
+        ],
       ),
     ],
   );
