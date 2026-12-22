@@ -76,7 +76,7 @@ class SearchTopBar extends StatelessWidget {
                         counterText: '',
                         hintText: hint,
                         prefixIcon: const Icon(LucideIcons.search, size: 18),
-                        suffixIcon: controller.text.isEmpty
+                        suffixIcon: readOnly || controller.text.isEmpty
                             ? null
                             : IconButton(
                                 tooltip: 'Xoá từ khoá',
@@ -288,7 +288,7 @@ class SuggestionList extends StatelessWidget {
           ),
           title: _highlight(property.name, query),
           subtitle: Text(
-            '${property.location}${property.location.isEmpty ? '' : ' · '}${priceLabel(property)}',
+            '${priceLabel(property)}${property.location.isEmpty ? '' : ' · '}${property.location}',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: AppTextStyles.caption,

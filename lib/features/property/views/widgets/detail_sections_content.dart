@@ -72,9 +72,8 @@ class DetailSummary extends StatelessWidget {
         const SizedBox(height: 12),
         Text(title, style: AppTextStyles.heading.copyWith(fontSize: 22)),
         if (property.location.trim().isNotEmpty) ...<Widget>[
-          const SizedBox(height: 8),
+          const SizedBox(height: 2),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: <Widget>[
               const Icon(LucideIcons.mapPin, size: 15, color: AppColors.muted),
               const SizedBox(width: 5),
@@ -99,7 +98,7 @@ class DetailSummary extends StatelessWidget {
             ],
           ),
         ],
-        const SizedBox(height: 16),
+        const SizedBox(height: 8),
         Text(
           'GIÁ CÔNG BỐ',
           style: AppTextStyles.mono(color: AppColors.muted, fontSize: 9),
@@ -445,6 +444,7 @@ class DetailAmenities extends StatelessWidget {
   Widget build(BuildContext context) {
     return GridView.builder(
       shrinkWrap: true,
+      padding: EdgeInsets.zero,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: items.length,
       gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(

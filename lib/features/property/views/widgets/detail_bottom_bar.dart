@@ -94,8 +94,12 @@ class _RoundAction extends StatelessWidget {
         child: IconButton(
           onPressed: onPressed,
           style: IconButton.styleFrom(
-            backgroundColor: AppColors.stone,
+            backgroundColor: AppColors.surface,
             foregroundColor: AppColors.ink,
+            side: const BorderSide(color: AppColors.ink),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
           ),
           icon: Icon(icon, size: 20),
         ),

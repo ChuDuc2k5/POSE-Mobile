@@ -130,7 +130,7 @@ class _HeroSurface extends StatelessWidget {
                   Colors.transparent,
                   AppColors.heroOverlay,
                 ],
-                stops: <double>[0, .32, 1],
+                stops: <double>[0, .3, .8],
               ),
             ),
           ),
@@ -167,7 +167,7 @@ class _HeroSurface extends StatelessWidget {
                   const Text(
                     'Thông tin minh bạch, tư vấn tận tâm.',
                     style: TextStyle(
-                      color: AppColors.onDarkMuted,
+                      color: AppColors.onDark,
                       fontSize: 14,
                       height: 1.45,
                     ),
