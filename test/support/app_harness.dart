@@ -223,6 +223,7 @@ class AppHarness {
       google: GoogleAuthService(this.googleProvider, auth, config),
       facebook: FacebookAuthService(auth, this.webAuthenticator),
       emailInbox: this.inboxLauncher,
+      store: store,
     );
     urlLauncher = RecordingUrlLauncherPlatform();
     previousUrlLauncher = UrlLauncherPlatform.instance;

@@ -35,14 +35,14 @@ String formatFilterRange({
     return '${amount(min)}–${amount(max)}${unit.isEmpty ? '' : ' $unit'}';
   }
 
-  String area(double value) {
+  String number(double value) {
     final String text = value == value.roundToDouble()
         ? value.toStringAsFixed(0)
         : value.toStringAsFixed(2).replaceFirst(RegExp(r'0+$'), '');
-    return '${text.replaceAll('.', ',')} m²';
+    return text.replaceAll('.', ',');
   }
 
-  if (min == null) return 'Dưới ${area(max!)}';
-  if (max == null) return 'Trên ${area(min)}';
-  return '${area(min)}–${area(max)}';
+  if (min == null) return 'Dưới ${number(max!)} m²';
+  if (max == null) return 'Trên ${number(min)} m²';
+  return '${number(min)}–${number(max)} m²';
 }

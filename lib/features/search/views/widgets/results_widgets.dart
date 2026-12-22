@@ -85,7 +85,7 @@ class ResultsChips extends StatelessWidget {
               onPressed: onClear,
               style: TextButton.styleFrom(minimumSize: const Size(90, 42)),
               child: Text(
-                'Xóa tất cả',
+                'Xoá tất cả',
                 style: AppTextStyles.link.copyWith(fontSize: 12),
               ),
             ),
@@ -115,36 +115,45 @@ class ResultsToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final PropertySort current =
+        sort ?? (hasQuery ? PropertySort.relevance : PropertySort.newest);
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
       children: <Widget>[
-        Expanded(
-          child: Text(
-            '$total bất động sản',
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.label,
-          ),
-        ),
-        TextButton.icon(
-          onPressed: onSort,
-          icon: const Icon(LucideIcons.arrowDownUp, size: 16),
-          label: Text(
-            (sort ?? (hasQuery ? PropertySort.relevance : PropertySort.newest))
-                .label,
-          ),
-        ),
-        const SizedBox(width: 2),
-        ToggleButtons(
-          isSelected: <bool>[!grid, grid],
-          onPressed: (int index) => onGridChanged(index == 1),
-          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-          borderRadius: BorderRadius.circular(10),
-          color: AppColors.muted,
-          selectedColor: AppColors.ink,
-          fillColor: AppColors.stone,
-          children: const <Widget>[
-            Icon(LucideIcons.list, size: 18),
-            Icon(LucideIcons.grid2x2, size: 18),
+        Text('$total bất động sản', style: AppTextStyles.label),
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            Flexible(
+              child: TextButton.icon(
+                onPressed: onSort,
+                icon: const Icon(LucideIcons.arrowDownUp, size: 16),
+                label: Text(
+                  current.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ),
+            const SizedBox(width: 2),
+            ToggleButtons(
+              isSelected: <bool>[!grid, grid],
+              onPressed: (int index) => onGridChanged(index == 1),
+              constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+              borderRadius: BorderRadius.circular(10),
+              color: AppColors.muted,
+              selectedColor: AppColors.onDark,
+              fillColor: AppColors.ink,
+              children: const <Widget>[
+                Icon(
+                  LucideIcons.list,
+                  size: 18,
+                  semanticLabel: 'Dạng danh sách',
+                ),
+                Icon(LucideIcons.grid2x2, size: 18, semanticLabel: 'Dạng lưới'),
+              ],
+            ),
           ],
         ),
       ],

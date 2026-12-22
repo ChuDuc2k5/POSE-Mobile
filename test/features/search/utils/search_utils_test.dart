@@ -16,7 +16,7 @@ void main() {
       formatFilterRange(min: 30000000, max: null, price: true),
       'Trên 30 triệu',
     );
-    expect(formatFilterRange(min: 50, max: 100, price: false), '50 m²–100 m²');
+    expect(formatFilterRange(min: 50, max: 100, price: false), '50–100 m²');
     expect(formatFilterRange(min: null, max: 50, price: false), 'Dưới 50 m²');
   });
 

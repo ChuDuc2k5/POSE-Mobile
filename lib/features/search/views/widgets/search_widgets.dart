@@ -22,7 +22,7 @@ class SearchTopBar extends StatelessWidget {
     this.onSubmitted,
     this.onClear,
     this.readOnly = false,
-    this.hint = 'Từ khóa / khu vực',
+    this.hint = 'Từ khoá / khu vực',
   });
 
   final TextEditingController controller;
@@ -79,7 +79,7 @@ class SearchTopBar extends StatelessWidget {
                         suffixIcon: controller.text.isEmpty
                             ? null
                             : IconButton(
-                                tooltip: 'Xóa từ khóa',
+                                tooltip: 'Xoá từ khoá',
                                 onPressed: onClear,
                                 icon: const Icon(LucideIcons.x, size: 18),
                               ),
@@ -224,9 +224,11 @@ class SuggestionList extends StatelessWidget {
         suggestions.areas.isEmpty &&
         suggestions.properties.isEmpty;
     return ListView(
-      padding: const EdgeInsets.only(top: 20, bottom: 40),
+      padding: EdgeInsets.only(
+        top: 8,
+        bottom: MediaQuery.paddingOf(context).bottom + 24,
+      ),
       children: <Widget>[
-        _SuggestionHeader('Gợi ý'),
         _row(icon: LucideIcons.search, title: 'Tìm "$query"', onTap: onSubmit),
         if (suggestions.projects.isNotEmpty) ...<Widget>[
           _SuggestionHeader('DỰ ÁN'),
@@ -260,7 +262,7 @@ class SuggestionList extends StatelessWidget {
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 30, horizontal: 20),
             child: Text(
-              'Chưa có kết quả. Hãy thử từ khóa ngắn hơn.',
+              'Chưa có kết quả. Hãy thử từ khoá ngắn hơn.',
               textAlign: TextAlign.center,
               style: AppTextStyles.body,
             ),
@@ -277,6 +279,7 @@ class SuggestionList extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Pressable(
         child: ListTile(
+          contentPadding: EdgeInsets.zero,
           minVerticalPadding: 6,
           leading: SizedBox(width: 56, height: 56, child: PropertyImage(url)),
           title: _highlight(property.name, query),
@@ -299,6 +302,7 @@ class SuggestionList extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return ListTile(
+      contentPadding: EdgeInsets.zero,
       minVerticalPadding: 7,
       leading: DecoratedBox(
         decoration: BoxDecoration(
@@ -334,7 +338,7 @@ class _SuggestionHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 14, 20, 8),
+      padding: const EdgeInsets.fromLTRB(0, 14, 0, 8),
       child: Text(text, style: AppTextStyles.mono(fontSize: 10)),
     );
   }

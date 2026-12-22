@@ -14,7 +14,6 @@ import '../../property/views/widgets/property_card.dart';
 import '../../property/views/widgets/property_skeleton.dart';
 import '../../property/views/widgets/state_message.dart';
 import '../../property/views/widgets/waking_notice.dart';
-import '../../shell/views/widgets/bottom_nav.dart';
 import '../controllers/results_controller.dart';
 import 'filter_sheet.dart';
 import 'widgets/results_widgets.dart';
@@ -199,7 +198,7 @@ class _ResultsViewState extends State<ResultsView> {
               SearchTopBar(
                 controller: _query,
                 readOnly: true,
-                hint: 'Từ khóa / khu vực',
+                hint: 'Từ khoá / khu vực',
                 filterCount: _activeFilterCount,
                 onBack: () => context.pop(),
                 onFieldTap: () =>
@@ -257,8 +256,7 @@ class _ResultsViewState extends State<ResultsView> {
       _controller.filters.sort ??
       (_hasQuery ? PropertySort.relevance : PropertySort.newest);
 
-  double get _shellBottomPadding =>
-      BottomNav.barHeight + MediaQuery.paddingOf(context).bottom;
+  double get _shellBottomPadding => MediaQuery.paddingOf(context).bottom;
 
   Widget _content() {
     if (_controller.items.isEmpty && _controller.state == ResultsState.data) {
@@ -345,6 +343,8 @@ class _ResultsViewState extends State<ResultsView> {
   }
 
   Widget _gridSliver() {
+    final double cardWidth = (MediaQuery.sizeOf(context).width - 52) / 2;
+    final double textScale = MediaQuery.textScalerOf(context).scale(14) / 14;
     return SliverGrid(
       delegate: SliverChildBuilderDelegate(
         (BuildContext context, int index) => PropertyCard.grid(
@@ -353,11 +353,12 @@ class _ResultsViewState extends State<ResultsView> {
         ),
         childCount: _controller.items.length,
       ),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
         crossAxisSpacing: 12,
         mainAxisSpacing: 12,
-        childAspectRatio: .57,
+        // Photo (1.6 : 1), fixed gaps, then six lines of text.
+        mainAxisExtent: cardWidth / 1.6 + 48 + 124 * textScale,
       ),
     );
   }

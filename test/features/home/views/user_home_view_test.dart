@@ -9,6 +9,8 @@ import 'package:pose_mobile/features/property/models/property_filters.dart';
 import 'package:pose_mobile/features/property/views/property_detail_view.dart';
 import 'package:pose_mobile/features/property/views/widgets/property_image.dart';
 import 'package:pose_mobile/features/search/views/results_view.dart';
+import 'package:pose_mobile/features/search/views/search_view.dart';
+import 'package:pose_mobile/features/search/views/results_view.dart';
 import 'package:pose_mobile/features/home/views/widgets/home_chrome_widgets.dart';
 
 import '../../../support/app_harness.dart';
@@ -219,7 +221,7 @@ void main() {
     await tester.pump();
     await tester.tap(type);
     await tester.pumpAndSettle();
-    expect(find.text('Kết quả'), findsOneWidget);
+    expect(find.byType(ResultsView), findsOneWidget);
   });
 
   testWidgets('assistant example opens the assistant tab', (
@@ -421,7 +423,7 @@ void main() {
 
     await tester.tap(find.text('Tìm bất động sản').first);
     await tester.pumpAndSettle();
-    expect(find.text('Tìm kiếm'), findsWidgets);
+    expect(find.byType(SearchView), findsWidgets);
     await tester.tap(find.text('Trang chủ'));
     await tester.pumpAndSettle();
 
@@ -449,7 +451,7 @@ void main() {
       final Rect bar = tester.getRect(find.byType(HomeSearchBar));
       await tester.tapAt(Offset(bar.left + 24, bar.bottom - 4));
       await tester.pumpAndSettle();
-      expect(find.text('Tìm kiếm'), findsWidgets);
+      expect(find.byType(SearchView), findsWidgets);
     },
   );
 
