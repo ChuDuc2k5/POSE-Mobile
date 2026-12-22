@@ -11,6 +11,7 @@ import '../features/auth/services/email_inbox_launcher.dart';
 import '../features/auth/services/facebook_auth_service.dart';
 import '../features/auth/services/google_auth_service.dart';
 import '../features/auth/services/session_storage.dart';
+import '../features/appointment/services/appointment_service.dart';
 import '../features/property/controllers/favorites_controller.dart';
 import '../features/property/services/property_service.dart';
 
@@ -24,9 +25,11 @@ class AppDependencies {
     required this.facebook,
     required this.emailInbox,
     SecureStore? store,
+    AppointmentService? appointments,
     PropertyService? properties,
     FavoritesController? favorites,
   }) : store = store ?? FlutterSecureStore(const FlutterSecureStorage()),
+       appointments = appointments ?? AppointmentService(api),
        properties = properties ?? PropertyService(api, config),
        favorites =
            favorites ??
@@ -40,6 +43,7 @@ class AppDependencies {
   final FacebookAuthService facebook;
   final EmailInboxLauncher emailInbox;
   final SecureStore store;
+  final AppointmentService appointments;
   final PropertyService properties;
   final FavoritesController favorites;
 
