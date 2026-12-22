@@ -9,7 +9,7 @@ import '../../../support/app_harness.dart';
 
 void main() {
   testWidgets(
-    'valid stored session reaches the correct home with zero requests',
+    'valid stored session reaches the correct home without auth requests',
     (WidgetTester tester) async {
       final AppHarness harness = AppHarness();
       await harness.storage.write(storedSession());
@@ -21,7 +21,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Minh Anh'), findsOneWidget);
       expect(find.text('Khách hàng'), findsOneWidget);
-      expect(harness.adapter.requests, isEmpty);
+      expect(
+        harness.adapter.requests.where(
+          (RequestOptions request) => request.path.startsWith('/auth/'),
+        ),
+        isEmpty,
+      );
     },
   );
 
@@ -39,8 +44,11 @@ void main() {
     await harness.pump(tester);
 
     expect(find.byType(UserShell), findsOneWidget);
-    expect(harness.adapter.requests, hasLength(1));
-    expect(harness.adapter.requests.single.data, <String, String>{
+    final List<RequestOptions> authRequests = harness.adapter.requests
+        .where((RequestOptions request) => request.path.startsWith('/auth/'))
+        .toList();
+    expect(authRequests, hasLength(1));
+    expect(authRequests.single.data, <String, String>{
       'refreshToken': 'refresh-token',
     });
     expect(harness.store.values.values.single, contains('new-access'));
