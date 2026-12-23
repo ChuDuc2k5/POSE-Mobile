@@ -1,8 +1,10 @@
 import 'dart:typed_data';
 
+import 'package:dio/dio.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../core/network/api_client.dart';
+import '../../../core/network/wake_up_retry.dart';
 import '../models/profile.dart';
 
 export '../models/profile.dart';
@@ -13,7 +15,6 @@ class AvatarPick {
     this.filename = 'avatar.jpg',
     this.contentType = 'image/jpeg',
   });
-
   final Uint8List bytes;
   final String filename;
   final String contentType;
@@ -30,16 +31,12 @@ class ImagePickerAvatarPicker implements AvatarPicker {
   ImagePickerAvatarPicker([ImagePicker? picker])
     : _picker = picker ?? ImagePicker();
   final ImagePicker _picker;
-
   @override
-  bool get hasCamera => true;
-
+  bool get hasCamera => _picker.supportsImageSource(ImageSource.camera);
   @override
   Future<AvatarPick?> camera() => _pick(ImageSource.camera);
-
   @override
   Future<AvatarPick?> gallery() => _pick(ImageSource.gallery);
-
   @override
   Future<AvatarPick?> retrieveLostData() async {
     final LostDataResponse lost = await _picker.retrieveLostData();
@@ -48,7 +45,13 @@ class ImagePickerAvatarPicker implements AvatarPicker {
   }
 
   Future<AvatarPick?> _pick(ImageSource source) async {
-    final XFile? file = await _picker.pickImage(source: source, maxWidth: 1600);
+    final XFile? file = await _picker.pickImage(
+      source: source,
+      maxWidth: 1600,
+      preferredCameraDevice: source == ImageSource.camera
+          ? CameraDevice.front
+          : CameraDevice.rear,
+    );
     return file == null ? null : _fromFile(file);
   }
 
@@ -73,8 +76,10 @@ class AccountService {
   const AccountService(this.client);
   final ApiClient client;
 
-  Future<ProfileResult> profile() async {
-    final response = await client.get('/account/profile');
+  Future<ProfileResult> profile({bool retryUnavailable = true}) async {
+    final response = retryUnavailable
+        ? await withWakeUp(() => client.get('/account/profile'))
+        : await client.get('/account/profile');
     return ProfileResult.fromJson(response);
   }
 
@@ -101,6 +106,7 @@ class AccountService {
     required int version,
     String filename = 'avatar.png',
     String contentType = 'image/png',
+    CancelToken? cancelToken,
   }) async {
     final response = await client.upload(
       '/account/avatar',
@@ -109,6 +115,7 @@ class AccountService {
       bytes: bytes,
       filename: filename,
       contentType: contentType,
+      cancelToken: cancelToken,
     );
     return ProfileResult.fromJson(response);
   }
@@ -127,7 +134,9 @@ class AccountService {
   }
 
   Future<ContactConsents> contactConsents() async {
-    final response = await client.get('/account/contact-consents');
+    final response = await withWakeUp(
+      () => client.get('/account/contact-consents'),
+    );
     return ContactConsents.fromJson(response);
   }
 
@@ -143,7 +152,9 @@ class AccountService {
   }
 
   Future<bool> behaviorEnabled() async {
-    final response = await client.get('/account/lead-behavior');
+    final response = await withWakeUp(
+      () => client.get('/account/lead-behavior'),
+    );
     return response['enabled'] == true;
   }
 
@@ -156,7 +167,9 @@ class AccountService {
   }
 
   Future<MarketingEmail> marketingEmail() async {
-    final response = await client.get('/account/marketing-email');
+    final response = await withWakeUp(
+      () => client.get('/account/marketing-email'),
+    );
     return MarketingEmail.fromJson(response);
   }
 

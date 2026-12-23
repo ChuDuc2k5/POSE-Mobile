@@ -45,6 +45,7 @@ class ApiClient {
     required List<int> bytes,
     required String filename,
     required String contentType,
+    CancelToken? cancelToken,
   }) async {
     final bool authEndpoint = _isAuthEndpoint(path);
     if (!authEndpoint) await _refreshIfNeeded();
@@ -64,6 +65,7 @@ class ApiClient {
       return dio.post<dynamic>(
         path,
         data: form,
+        cancelToken: cancelToken,
         options: Options(
           sendTimeout: const Duration(seconds: 60),
           receiveTimeout: const Duration(seconds: 60),
