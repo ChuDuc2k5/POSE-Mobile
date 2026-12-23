@@ -18,6 +18,7 @@ import 'package:pose_mobile/features/auth/views/verify_email_view.dart';
 import 'package:pose_mobile/features/home/views/home_view.dart';
 import 'package:pose_mobile/features/shell/views/user_shell.dart';
 import 'package:pose_mobile/core/widgets/social_button.dart';
+import 'package:pose_mobile/features/account/views/account_view.dart';
 
 import '../../../support/test_doubles.dart';
 
@@ -42,7 +43,7 @@ void main() {
     await tester.tap(find.text('Tài khoản'));
     await tester.pumpAndSettle();
     expect(find.text('Minh Anh'), findsOneWidget);
-    expect(find.text('Khách hàng'), findsOneWidget);
+    expect(find.byType(AccountView), findsOneWidget);
     expect(find.text('user@example.com'), findsOneWidget);
   });
 
@@ -267,7 +268,11 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Tài khoản'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byType(OutlinedButton).last);
+    final Finder signOut = find.byType(OutlinedButton).last;
+    await tester.ensureVisible(signOut);
+    await tester.tap(signOut);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('sign-out-confirm')));
     await tester.pumpAndSettle();
 
     expect(find.text('TERAVA'), findsOneWidget);

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pose_mobile/features/account/views/account_view.dart';
 import 'package:pose_mobile/features/auth/views/account_blocked_view.dart';
 import 'package:pose_mobile/features/auth/views/sign_in_view.dart';
 import 'package:pose_mobile/features/shell/views/user_shell.dart';
@@ -20,7 +21,7 @@ void main() {
       await tester.tap(find.text('Tài khoản'));
       await tester.pumpAndSettle();
       expect(find.text('Minh Anh'), findsOneWidget);
-      expect(find.text('Khách hàng'), findsOneWidget);
+      expect(find.byType(AccountView), findsOneWidget);
       expect(
         harness.adapter.requests.where(
           (RequestOptions request) => request.path.startsWith('/auth/'),
@@ -151,7 +152,14 @@ void main() {
 
       await tester.tap(find.text('Tài khoản'));
       await tester.pumpAndSettle();
-      await tester.tap(find.widgetWithText(OutlinedButton, 'Đăng xuất'));
+      final Finder signOutButton = find.widgetWithText(
+        OutlinedButton,
+        'Đăng xuất',
+      );
+      await tester.ensureVisible(signOutButton);
+      await tester.tap(signOutButton);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey<String>('sign-out-confirm')));
       await tester.pumpAndSettle();
 
       expect(find.text('TERAVA'), findsOneWidget);
