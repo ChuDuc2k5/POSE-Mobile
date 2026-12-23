@@ -169,7 +169,7 @@ void main() {
   });
 
   test('saving without a profile does not call the service', () async {
-    final String? result = await controller.save(name: 'TÃªn má»›i');
+    final String? result = await controller.save(name: 'Tên mới');
     expect(result, isNotNull);
     verifyNever(
       () => service.updateProfile(
@@ -205,18 +205,18 @@ void main() {
     final Completer<ProfileResult> pending = Completer<ProfileResult>();
     when(
       () => service.updateProfile(
-        name: 'TÃªn má»›i',
+        name: 'Tên mới',
         phone: any(named: 'phone'),
         notificationsEnabled: any(named: 'notificationsEnabled'),
         version: 1,
       ),
     ).thenAnswer((_) => pending.future);
-    final Future<String?> first = controller.save(name: 'TÃªn má»›i');
-    final String? second = await controller.save(name: 'TÃªn má»›i');
+    final Future<String?> first = controller.save(name: 'Tên mới');
+    final String? second = await controller.save(name: 'Tên mới');
     expect(second, isNotNull);
     verify(
       () => service.updateProfile(
-        name: 'TÃªn má»›i',
+        name: 'Tên mới',
         phone: any(named: 'phone'),
         notificationsEnabled: any(named: 'notificationsEnabled'),
         version: 1,
@@ -242,7 +242,7 @@ void main() {
       controller.replace(_profile());
       when(
         () => service.updateProfile(
-          name: 'TÃªn má»›i',
+          name: 'Tên mới',
           phone: any(named: 'phone'),
           notificationsEnabled: any(named: 'notificationsEnabled'),
           version: 1,
@@ -250,14 +250,14 @@ void main() {
       ).thenThrow(
         const ApiException(
           kind: ApiFailureKind.unknown,
-          message: 'Xung Ä‘á»™t.',
+          message: 'Xung đột.',
           status: 409,
         ),
       );
       when(
         () => service.profile(),
       ).thenAnswer((_) async => ProfileResult(profile: _profile(version: 2)));
-      final String? result = await controller.save(name: 'TÃªn má»›i');
+      final String? result = await controller.save(name: 'Tên mới');
       expect(result, isNotNull);
       expect(controller.profile?.version, 2);
       expect(controller.error, isNotNull);
@@ -268,13 +268,13 @@ void main() {
     controller.replace(_profile());
     when(
       () => service.updateProfile(
-        name: 'TÃªn má»›i',
+        name: 'Tên mới',
         phone: any(named: 'phone'),
         notificationsEnabled: any(named: 'notificationsEnabled'),
         version: 1,
       ),
     ).thenThrow(StateError('offline'));
-    final String? result = await controller.save(name: 'TÃªn má»›i');
+    final String? result = await controller.save(name: 'Tên mới');
     expect(result, isNotNull);
     expect(controller.error, isNotNull);
     expect(controller.saving, isFalse);
@@ -284,18 +284,18 @@ void main() {
     controller.replace(_profile());
     when(
       () => service.updateProfile(
-        name: 'TÃªn má»›i',
+        name: 'Tên mới',
         phone: any(named: 'phone'),
         notificationsEnabled: any(named: 'notificationsEnabled'),
         version: 1,
       ),
     ).thenAnswer(
       (_) async => ProfileResult(
-        profile: _profile(name: 'TÃªn má»›i', version: 2),
-        message: 'ÄÃ£ lÆ°u.',
+        profile: _profile(name: 'Tên mới', version: 2),
+        message: 'Đã lưu.',
       ),
     );
-    expect(await controller.save(name: 'TÃªn má»›i'), isNull);
-    expect(controller.message, 'ÄÃ£ lÆ°u.');
+    expect(await controller.save(name: 'Tên mới'), isNull);
+    expect(controller.message, 'Đã lưu.');
   });
 }
