@@ -159,14 +159,14 @@ void main() {
     await tester.drag(find.byType(PageView), const Offset(-300, 0));
     await tester.pumpAndSettle();
     final AnimatedContainer topBar = tester.widget<AnimatedContainer>(
-      find.byType(AnimatedContainer).first,
+      find.byKey(const ValueKey<String>('property-detail-top-bar')),
     );
     expect((topBar.decoration as BoxDecoration?)?.color, Colors.transparent);
 
     await tester.drag(find.byType(CustomScrollView), const Offset(0, -420));
     await tester.pumpAndSettle();
     final AnimatedContainer compactBar = tester.widget<AnimatedContainer>(
-      find.byType(AnimatedContainer).first,
+      find.byKey(const ValueKey<String>('property-detail-top-bar')),
     );
     expect((compactBar.decoration as BoxDecoration?)?.color, AppColors.surface);
   });

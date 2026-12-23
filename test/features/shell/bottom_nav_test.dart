@@ -1,4 +1,6 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pose_mobile/features/shell/views/widgets/bottom_nav.dart';
 
@@ -54,6 +56,38 @@ void main() {
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('bottom nav hover, keyboard activation, and semantics work', (
+    tester,
+  ) async {
+    final SemanticsHandle semantics = tester.ensureSemantics();
+    final List<int> selected = <int>[];
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          bottomNavigationBar: BottomNav(index: 0, onSelected: selected.add),
+        ),
+      ),
+    );
+    final TestGesture mouse = await tester.createGesture(
+      kind: PointerDeviceKind.mouse,
+    );
+    addTearDown(mouse.removePointer);
+    await mouse.moveTo(tester.getCenter(find.text('Trang chủ')));
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(
+      tester.widget<AnimatedScale>(find.byType(AnimatedScale).first).scale,
+      greaterThan(1),
+    );
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    expect(selected, isNotEmpty);
+    expect(
+      tester.getSemantics(find.text('Trang chủ')),
+      isSemantics(hasTapAction: true, isSelected: true, label: 'Trang chủ'),
+    );
+    semantics.dispose();
   });
 }
 

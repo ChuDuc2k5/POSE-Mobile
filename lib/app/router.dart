@@ -25,6 +25,16 @@ import '../features/auth/views/splash_view.dart';
 import '../features/auth/views/verify_email_view.dart';
 import '../features/auth/views/welcome_view.dart';
 import '../features/account/views/account_view.dart';
+import '../features/account/views/profile_edit_view.dart';
+import '../features/account/views/change_password_view.dart';
+import '../features/account/views/phone_verify_view.dart';
+import '../features/account/views/privacy_view.dart';
+import '../features/account/views/notification_settings_view.dart';
+import '../features/account/views/support_view.dart';
+import '../features/account/views/terms_view.dart';
+import '../features/account/views/about_view.dart';
+import '../features/assistant/views/assistant_view.dart';
+import '../features/assistant/views/voice_view.dart';
 import '../features/home/views/home_view.dart';
 import '../features/home/views/user_home_view.dart';
 import '../features/property/models/property_filters.dart';
@@ -61,6 +71,10 @@ String? sessionRedirect(SessionController session, String location) {
     return authRoute ? null : AppRoutePaths.welcome;
   }
   if (session.status == SessionStatus.signedIn) {
+    if (session.role == UserRole.sales &&
+        location == AppRoutePaths.assistantVoice) {
+      return AppRoutePaths.salesHome;
+    }
     if (session.role == UserRole.sales &&
         (location.startsWith('/user/') ||
             location == AppRoutePaths.userHome ||
@@ -187,6 +201,57 @@ GoRouter createRouter(AppDependencies dependencies) {
         path: AppRoutePaths.salesHome,
         builder: (_, _) => const HomeView(role: UserRole.sales),
       ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.accountRoot,
+        pageBuilder: (c, s) => _motionPage(c, s, const AccountView()),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.profile,
+        pageBuilder: (c, s) => _motionPage(c, s, const ProfileEditView()),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.password,
+        pageBuilder: (c, s) => _motionPage(c, s, const ChangePasswordView()),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.phone,
+        pageBuilder: (c, s) => _motionPage(c, s, const PhoneVerifyView()),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.privacy,
+        pageBuilder: (c, s) => _motionPage(c, s, const PrivacyView()),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.accountNotifications,
+        pageBuilder: (c, s) =>
+            _motionPage(c, s, const NotificationSettingsView()),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.support,
+        pageBuilder: (c, s) => _motionPage(c, s, const SupportView()),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.terms,
+        pageBuilder: (c, s) => _motionPage(c, s, const TermsView()),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.about,
+        pageBuilder: (c, s) => _motionPage(c, s, const AboutView()),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.assistantVoice,
+        pageBuilder: (c, s) => _motionPage(c, s, const VoiceView()),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             UserShell(navigationShell: navigationShell),
@@ -218,10 +283,7 @@ GoRouter createRouter(AppDependencies dependencies) {
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutePaths.assistant,
-                builder: (_, _) => const ComingSoonView(
-                  icon: LucideIcons.sparkles,
-                  title: 'Trợ lý AI',
-                ),
+                builder: (_, _) => const AssistantView(),
               ),
             ],
           ),

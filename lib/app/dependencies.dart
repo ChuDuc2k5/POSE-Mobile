@@ -14,9 +14,59 @@ import '../features/auth/services/session_storage.dart';
 import '../features/appointment/services/appointment_service.dart';
 import '../features/property/controllers/favorites_controller.dart';
 import '../features/property/services/property_service.dart';
+import '../features/assistant/controllers/chat_controller.dart';
+import '../features/assistant/controllers/history_controller.dart';
+import '../features/assistant/services/assistant_service.dart';
+import '../features/account/controllers/profile_controller.dart';
+import '../features/account/services/account_service.dart';
 
 class AppDependencies {
-  AppDependencies({
+  factory AppDependencies({
+    required AppConfig config,
+    required ApiClient api,
+    required AuthApiService auth,
+    required SessionController sessions,
+    required GoogleAuthService google,
+    required FacebookAuthService facebook,
+    required EmailInboxLauncher emailInbox,
+    SecureStore? store,
+    AppointmentService? appointments,
+    PropertyService? properties,
+    FavoritesController? favorites,
+    AssistantService? assistant,
+    ChatController? chat,
+    HistoryController? history,
+    AccountService? account,
+    ProfileController? profile,
+  }) {
+    final SecureStore resolvedStore =
+        store ?? FlutterSecureStore(const FlutterSecureStorage());
+    final PropertyService resolvedProperties =
+        properties ?? PropertyService(api, config);
+    final AssistantService resolvedAssistant =
+        assistant ?? AssistantService(api);
+    final AccountService resolvedAccount = account ?? AccountService(api);
+    return AppDependencies._(
+      config: config,
+      api: api,
+      auth: auth,
+      sessions: sessions,
+      google: google,
+      facebook: facebook,
+      emailInbox: emailInbox,
+      store: resolvedStore,
+      appointments: appointments ?? AppointmentService(api),
+      properties: resolvedProperties,
+      favorites: favorites ?? FavoritesController(resolvedProperties),
+      assistant: resolvedAssistant,
+      chat: chat ?? ChatController(resolvedAssistant),
+      history: history ?? HistoryController(resolvedAssistant, resolvedStore),
+      account: resolvedAccount,
+      profile: profile ?? ProfileController(resolvedAccount, sessions),
+    );
+  }
+
+  AppDependencies._({
     required this.config,
     required this.api,
     required this.auth,
@@ -24,16 +74,16 @@ class AppDependencies {
     required this.google,
     required this.facebook,
     required this.emailInbox,
-    SecureStore? store,
-    AppointmentService? appointments,
-    PropertyService? properties,
-    FavoritesController? favorites,
-  }) : store = store ?? FlutterSecureStore(const FlutterSecureStorage()),
-       appointments = appointments ?? AppointmentService(api),
-       properties = properties ?? PropertyService(api, config),
-       favorites =
-           favorites ??
-           FavoritesController(properties ?? PropertyService(api, config));
+    required this.store,
+    required this.appointments,
+    required this.properties,
+    required this.favorites,
+    required this.assistant,
+    required this.chat,
+    required this.history,
+    required this.account,
+    required this.profile,
+  });
 
   final AppConfig config;
   final ApiClient api;
@@ -46,6 +96,11 @@ class AppDependencies {
   final AppointmentService appointments;
   final PropertyService properties;
   final FavoritesController favorites;
+  final AssistantService assistant;
+  final ChatController chat;
+  final HistoryController history;
+  final AccountService account;
+  final ProfileController profile;
 
   factory AppDependencies.create() {
     const AppConfig config = AppConfig();

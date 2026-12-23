@@ -347,8 +347,11 @@ class _PropertyDetailBodyState extends State<_PropertyDetailBody> {
       left: 0,
       right: 0,
       child: AnimatedContainer(
+        key: const ValueKey<String>('property-detail-top-bar'),
         duration: const Duration(milliseconds: 180),
-        color: _imageGone ? AppColors.surface : Colors.transparent,
+        decoration: BoxDecoration(
+          color: _imageGone ? AppColors.surface : Colors.transparent,
+        ),
         padding: EdgeInsets.only(
           top: MediaQuery.paddingOf(context).top,
           left: 10,

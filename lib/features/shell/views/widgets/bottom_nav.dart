@@ -24,7 +24,6 @@ class BottomNav extends StatelessWidget {
   Widget build(BuildContext context) {
     final double bottom = MediaQuery.paddingOf(context).bottom;
     return SizedBox(
-      // The raised part belongs to the box, otherwise it would not get taps.
       height: barHeight + raise + bottom,
       child: Stack(
         clipBehavior: Clip.none,
@@ -64,114 +63,218 @@ class BottomNav extends StatelessWidget {
   }
 
   Widget _item(int itemIndex, IconData icon, String label) {
-    final bool active = index == itemIndex;
     return Expanded(
-      child: Semantics(
-        button: true,
-        selected: active,
+      child: _NavItem(
+        key: ValueKey<String>('bottom-nav-item-$itemIndex'),
+        index: itemIndex,
+        active: index == itemIndex,
+        icon: icon,
         label: label,
-        child: InkWell(
-          onTap: () => _select(itemIndex),
-          child: SizedBox(
-            height: 64,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                Icon(
-                  icon,
-                  size: 20,
-                  color: active ? AppColors.accent : AppColors.muted,
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  label,
-                  maxLines: 1,
-                  softWrap: false,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: active ? AppColors.accent : AppColors.muted,
-                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                AnimatedContainer(
-                  duration: AppMotion.fast,
-                  width: active ? 4 : 0,
-                  height: 4,
-                  decoration: const BoxDecoration(
-                    color: AppColors.accent,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+        onSelected: onSelected,
       ),
     );
   }
 
   Widget _assistantButton() {
-    final bool active = index == 2;
-    final int? badge = badges[2];
+    return _NavItem(
+      key: const ValueKey<String>('bottom-nav-item-2'),
+      index: 2,
+      active: index == 2,
+      icon: LucideIcons.sparkles,
+      label: 'Trợ lý AI',
+      onSelected: onSelected,
+      assistant: true,
+      badge: badges[2],
+    );
+  }
+}
+
+class _NavItem extends StatefulWidget {
+  const _NavItem({
+    super.key,
+    required this.index,
+    required this.active,
+    required this.icon,
+    required this.label,
+    required this.onSelected,
+    this.assistant = false,
+    this.badge,
+  });
+
+  final int index;
+  final bool active;
+  final IconData icon;
+  final String label;
+  final ValueChanged<int> onSelected;
+  final bool assistant;
+  final int? badge;
+
+  @override
+  State<_NavItem> createState() => _NavItemState();
+}
+
+class _NavItemState extends State<_NavItem> {
+  bool _hovered = false;
+  bool _pressed = false;
+  bool _focused = false;
+
+  void _activate() {
+    HapticFeedback.selectionClick();
+    widget.onSelected(widget.index);
+  }
+
+  Map<Type, Action<Intent>> get _actions => <Type, Action<Intent>>{
+    ActivateIntent: CallbackAction<ActivateIntent>(
+      onInvoke: (_) {
+        _activate();
+        return null;
+      },
+    ),
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final Widget content = widget.assistant
+        ? _assistantContent(context)
+        : _regularContent(context);
     return Semantics(
       button: true,
-      selected: active,
-      label: 'Trợ lý AI',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => _select(2),
-        child: SizedBox(
+      selected: widget.active,
+      label: widget.label,
+      onTap: _activate,
+      child: FocusableActionDetector(
+        actions: _actions,
+        onShowHoverHighlight: (value) => setState(() => _hovered = value),
+        onShowFocusHighlight: (value) => setState(() => _focused = value),
+        child: MouseRegion(
+          onEnter: (_) => setState(() => _hovered = true),
+          onExit: (_) => setState(() => _hovered = false),
+          child: ExcludeSemantics(child: content),
+        ),
+      ),
+    );
+  }
+
+  Widget _gesture({required Widget child}) {
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTap: _activate,
+      child: child,
+    );
+  }
+
+  Widget _regularContent(BuildContext context) {
+    final bool reduced = AppMotion.reduced(context);
+    return _gesture(
+      child: AnimatedContainer(
+        duration: AppMotion.duration(context, AppMotion.fast),
+        height: 64,
+        decoration: BoxDecoration(
+          border: _focused
+              ? Border.all(color: AppColors.accent, width: 2)
+              : null,
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: <Widget>[
+            AnimatedScale(
+              scale: _pressed && !reduced
+                  ? .92
+                  : (_hovered && !reduced ? 1.08 : 1),
+              duration: AppMotion.duration(context, AppMotion.press),
+              child: Icon(
+                widget.icon,
+                size: 20,
+                color: _hovered || widget.active
+                    ? AppColors.accent
+                    : AppColors.muted,
+              ),
+            ),
+            const SizedBox(height: 3),
+            Text(
+              widget.label,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                color: _hovered || widget.active
+                    ? AppColors.accent
+                    : AppColors.muted,
+                fontWeight: widget.active ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+            const SizedBox(height: 3),
+            AnimatedContainer(
+              duration: AppMotion.duration(context, AppMotion.fast),
+              width: widget.active ? 4 : 0,
+              height: 4,
+              decoration: const BoxDecoration(
+                color: AppColors.accent,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _assistantContent(BuildContext context) {
+    final bool reduced = AppMotion.reduced(context);
+    return _gesture(
+      child: AnimatedScale(
+        scale: _pressed && !reduced ? .96 : (_hovered && !reduced ? 1.02 : 1),
+        duration: AppMotion.duration(context, AppMotion.fast),
+        child: Container(
           width: 72,
           height: 86,
+          decoration: _focused
+              ? BoxDecoration(
+                  border: Border.all(color: AppColors.accent, width: 2),
+                )
+              : null,
           child: Stack(
             clipBehavior: Clip.none,
             alignment: Alignment.topCenter,
             children: <Widget>[
-              Container(
+              AnimatedContainer(
+                duration: AppMotion.duration(context, AppMotion.fast),
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: AppColors.ink,
+                  color: _hovered ? AppColors.deep : AppColors.ink,
                   border: Border.all(color: AppColors.surface, width: 4),
-                  boxShadow: const <BoxShadow>[
+                  boxShadow: <BoxShadow>[
                     BoxShadow(
-                      color: Color(0x22000000),
-                      blurRadius: 10,
-                      offset: Offset(0, 4),
+                      color: const Color(0x22000000),
+                      blurRadius: _hovered ? 16 : 10,
+                      offset: const Offset(0, 4),
                     ),
                   ],
                 ),
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    border: active
-                        ? Border.all(color: AppColors.accent, width: 2)
-                        : null,
-                  ),
-                  child: const Icon(
-                    LucideIcons.sparkles,
-                    color: AppColors.onDark,
-                    size: 24,
-                  ),
-                ),
+                child: Icon(widget.icon, color: AppColors.onDark, size: 24),
               ),
               Positioned(
                 top: 64,
                 child: Text(
-                  'Trợ lý AI',
+                  widget.label,
                   maxLines: 1,
                   style: TextStyle(
                     fontSize: 11,
-                    color: active ? AppColors.accent : AppColors.muted,
-                    fontWeight: active ? FontWeight.w700 : FontWeight.w500,
+                    color: widget.active ? AppColors.accent : AppColors.muted,
+                    fontWeight: widget.active
+                        ? FontWeight.w700
+                        : FontWeight.w500,
                   ),
                 ),
               ),
-              if (badge != null)
-                Positioned(right: 0, top: 3, child: _badge(badge)),
+              if (widget.badge != null)
+                Positioned(right: 0, top: 3, child: _badge(widget.badge!)),
             ],
           ),
         ),
@@ -197,10 +300,5 @@ class BottomNav extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  void _select(int itemIndex) {
-    HapticFeedback.selectionClick();
-    onSelected(itemIndex);
   }
 }

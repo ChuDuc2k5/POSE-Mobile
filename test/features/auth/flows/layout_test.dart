@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pose_mobile/app/app.dart';
 import 'package:pose_mobile/features/auth/models/role.dart';
+import 'package:pose_mobile/features/home/views/user_home_view.dart';
 
 import '../../../support/app_harness.dart';
 
@@ -96,7 +97,7 @@ void main() {
                 );
               }
               try {
-                await _checkMainControl(tester, state);
+                await _checkMainControl(tester, state, keyboard > 0);
               } catch (error) {
                 failures.add(
                   '$state control at $size scale=$scale keyboard=$keyboard: $error',
@@ -340,7 +341,16 @@ Future<void> _checkGuidelines(WidgetTester tester, LayoutState state) async {
   }
 }
 
-Future<void> _checkMainControl(WidgetTester tester, LayoutState state) async {
+Future<void> _checkMainControl(
+  WidgetTester tester,
+  LayoutState state,
+  bool keyboardOpen,
+) async {
+  if (state == LayoutState.userHome && keyboardOpen) {
+    expect(find.text('Trang chủ'), findsNothing);
+    expect(find.byType(UserHomeView), findsOneWidget);
+    return;
+  }
   final Finder? main = switch (state) {
     LayoutState.welcome => find.widgetWithText(ElevatedButton, 'Đăng nhập'),
     LayoutState.signIn || LayoutState.signInErrors => find.widgetWithText(

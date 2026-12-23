@@ -14,4 +14,14 @@ abstract final class AppRoutePaths {
   static const String assistant = '/user/assistant';
   static const String messages = '/user/messages';
   static const String account = '/user/account';
+  static const String accountRoot = '/account';
+  static const String profile = '/account/profile';
+  static const String password = '/account/password';
+  static const String phone = '/account/phone';
+  static const String privacy = '/account/privacy';
+  static const String accountNotifications = '/account/notifications';
+  static const String support = '/account/support';
+  static const String terms = '/account/terms';
+  static const String about = '/account/about';
+  static const String assistantVoice = '/assistant/voice';
 }

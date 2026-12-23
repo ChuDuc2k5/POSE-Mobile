@@ -9,6 +9,11 @@ import '../features/appointment/services/appointment_service.dart';
 import '../features/auth/controllers/session_controller.dart';
 import '../features/property/controllers/favorites_controller.dart';
 import '../features/property/services/property_service.dart';
+import '../features/assistant/controllers/chat_controller.dart';
+import '../features/assistant/controllers/history_controller.dart';
+import '../features/assistant/services/assistant_service.dart';
+import '../features/account/controllers/profile_controller.dart';
+import '../features/account/services/account_service.dart';
 import 'dependencies.dart';
 import 'router.dart';
 
@@ -36,6 +41,9 @@ class _TeravaAppState extends State<TeravaApp> {
     final String? nextId = widget.dependencies.sessions.session?.user.id;
     if (!widget.dependencies.sessions.isSignedIn || nextId != _userId) {
       widget.dependencies.favorites.clear();
+      widget.dependencies.chat.clear();
+      widget.dependencies.history.clear();
+      widget.dependencies.profile.clear();
     }
     _userId = nextId;
   }
@@ -61,6 +69,17 @@ class _TeravaAppState extends State<TeravaApp> {
         ),
         Provider<PropertyService>.value(value: widget.dependencies.properties),
         Provider<SecureStore>.value(value: widget.dependencies.store),
+        Provider<AssistantService>.value(value: widget.dependencies.assistant),
+        ChangeNotifierProvider<ChatController>.value(
+          value: widget.dependencies.chat,
+        ),
+        ChangeNotifierProvider<HistoryController>.value(
+          value: widget.dependencies.history,
+        ),
+        Provider<AccountService>.value(value: widget.dependencies.account),
+        ChangeNotifierProvider<ProfileController>.value(
+          value: widget.dependencies.profile,
+        ),
       ],
       child: MaterialApp.router(
         title: 'TERAVA',

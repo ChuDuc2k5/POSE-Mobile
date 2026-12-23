@@ -24,6 +24,14 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>NSCameraUsageDescription</key>
+	<string>TERAVA cần quyền camera để chụp ảnh.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>TERAVA cần quyền thư viện ảnh để chọn ảnh đại diện.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>TERAVA cần quyền microphone để nói chuyện với trợ lý AI.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>TERAVA cần quyền nhận diện giọng nói để chuyển lời nói thành văn bản.</string>
 	<key>CFBundleURLTypes</key>
 	<array>
 		<dict>

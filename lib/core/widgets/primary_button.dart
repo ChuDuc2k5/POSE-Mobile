@@ -30,6 +30,15 @@ class PrimaryButton extends StatefulWidget {
 
 class _PrimaryButtonState extends State<PrimaryButton> {
   bool _pressed = false;
+  bool _hovered = false;
+
+  @override
+  void didUpdateWidget(covariant PrimaryButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if ((widget.loading || widget.onPressed == null) && _hovered) {
+      _hovered = false;
+    }
+  }
 
   Color get _baseColor => widget.dark ? AppColors.ink : AppColors.accent;
 
@@ -50,61 +59,80 @@ class _PrimaryButtonState extends State<PrimaryButton> {
     return SizedBox(
       width: double.infinity,
       height: AppSpacing.control,
-      child: Pressable(
-        enabled: enabled,
-        onPressedStateChanged: (bool value) => setState(() => _pressed = value),
-        child: AnimatedContainer(
-          duration: AppMotion.duration(context, AppMotion.release),
-          curve: AppMotion.standard,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: enabled
-                ? <BoxShadow>[
-                    BoxShadow(
-                      color: baseColor.withValues(alpha: .22),
-                      blurRadius: _pressed ? 4 : 16,
-                      offset: Offset(0, _pressed ? 2 : 6),
-                    ),
-                  ]
-                : const <BoxShadow>[],
-          ),
-          child: ElevatedButton(
-            onPressed: enabled ? _handlePressed : null,
-            style: ButtonStyle(
-              minimumSize: const WidgetStatePropertyAll(
-                Size.fromHeight(AppSpacing.control),
-              ),
-              foregroundColor: WidgetStatePropertyAll(
-                widget.loading || enabled ? AppColors.onDark : AppColors.muted,
-              ),
-              backgroundColor: WidgetStateProperty.resolveWith<Color?>((
-                Set<WidgetState> states,
-              ) {
-                if (states.contains(WidgetState.disabled)) {
-                  return widget.loading ? baseColor : AppColors.stone;
-                }
-                if (states.contains(WidgetState.pressed)) {
-                  return pressedColor;
-                }
-                if (states.contains(WidgetState.hovered) ||
-                    states.contains(WidgetState.focused)) {
-                  return hoveredColor;
-                }
-                return baseColor;
-              }),
-              shape: const WidgetStatePropertyAll(
-                RoundedRectangleBorder(
-                  borderRadius: BorderRadius.all(Radius.circular(12)),
+      child: MouseRegion(
+        onEnter: enabled ? (_) => setState(() => _hovered = true) : null,
+        onExit: enabled ? (_) => setState(() => _hovered = false) : null,
+        child: Pressable(
+          enabled: enabled,
+          onPressedStateChanged: (bool value) =>
+              setState(() => _pressed = value),
+          child: AnimatedContainer(
+            duration: AppMotion.duration(context, AppMotion.release),
+            curve: AppMotion.standard,
+            transform: Matrix4.translationValues(
+              0,
+              _hovered && enabled && !_pressed && !AppMotion.reduced(context)
+                  ? -1
+                  : 0,
+              0,
+            ),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: enabled
+                  ? <BoxShadow>[
+                      BoxShadow(
+                        color: baseColor.withValues(alpha: .22),
+                        blurRadius: _pressed ? 4 : (_hovered ? 20 : 16),
+                        offset: Offset(0, _pressed ? 2 : (_hovered ? 5 : 6)),
+                      ),
+                    ]
+                  : const <BoxShadow>[],
+            ),
+            child: ElevatedButton(
+              onPressed: enabled ? _handlePressed : null,
+              style: ButtonStyle(
+                minimumSize: const WidgetStatePropertyAll(
+                  Size.fromHeight(AppSpacing.control),
+                ),
+                foregroundColor: WidgetStatePropertyAll(
+                  widget.loading || enabled
+                      ? AppColors.onDark
+                      : AppColors.muted,
+                ),
+                backgroundColor: WidgetStateProperty.resolveWith<Color?>((
+                  Set<WidgetState> states,
+                ) {
+                  if (states.contains(WidgetState.disabled)) {
+                    return widget.loading ? baseColor : AppColors.stone;
+                  }
+                  if (states.contains(WidgetState.pressed)) {
+                    return pressedColor;
+                  }
+                  if (states.contains(WidgetState.hovered) ||
+                      states.contains(WidgetState.focused)) {
+                    return hoveredColor;
+                  }
+                  return baseColor;
+                }),
+                shape: const WidgetStatePropertyAll(
+                  RoundedRectangleBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                  ),
+                ),
+                side: WidgetStateProperty.resolveWith<BorderSide?>(
+                  (states) => states.contains(WidgetState.focused)
+                      ? const BorderSide(color: AppColors.onDark, width: 2)
+                      : null,
                 ),
               ),
-            ),
-            child: SizedBox(
-              height: AppSpacing.control,
-              child: AnimatedSwitcher(
-                duration: AppMotion.duration(context, AppMotion.fast),
-                switchInCurve: AppMotion.standard,
-                switchOutCurve: AppMotion.standard,
-                child: widget.loading ? _loadingContent() : _labelContent(),
+              child: SizedBox(
+                height: AppSpacing.control,
+                child: AnimatedSwitcher(
+                  duration: AppMotion.duration(context, AppMotion.fast),
+                  switchInCurve: AppMotion.standard,
+                  switchOutCurve: AppMotion.standard,
+                  child: widget.loading ? _loadingContent() : _labelContent(),
+                ),
               ),
             ),
           ),

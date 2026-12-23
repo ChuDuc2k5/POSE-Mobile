@@ -9,6 +9,7 @@ enum ApiFailureKind {
   unavailable,
   network,
   malformed,
+  cancelled,
   unknown,
 }
 
@@ -28,6 +29,9 @@ class ApiException implements Exception {
   final bool timedOut;
 
   bool get isNetworkFailure {
+    if (kind == ApiFailureKind.cancelled) {
+      return false;
+    }
     return kind == ApiFailureKind.network ||
         timedOut ||
         kind == ApiFailureKind.unavailable ||
