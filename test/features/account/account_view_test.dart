@@ -115,7 +115,13 @@ void main() {
     WidgetTester tester,
   ) async {
     await _openAccount(tester);
-    await _tapRow(tester, 'Lịch sử trò chuyện AI');
+    final Finder row = find.text('Lịch sử trò chuyện AI');
+    await tester.ensureVisible(row);
+    await tester.tap(row);
+    // The chat page pulses for ever, so it never settles by itself.
+    for (int step = 0; step < 12; step++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
     expect(find.byType(AssistantView), findsOneWidget);
     expect(
       find.byKey(const ValueKey<String>('bottom-nav-item-2')),

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:pose_mobile/features/account/controllers/profile_controller.dart';
+import 'package:pose_mobile/features/account/models/profile.dart';
 import 'package:pose_mobile/features/account/services/account_service.dart';
 import 'package:pose_mobile/features/account/views/phone_verify_view.dart';
 import 'package:pose_mobile/features/account/views/widgets/otp_code_input.dart';

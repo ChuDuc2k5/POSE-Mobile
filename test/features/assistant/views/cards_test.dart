@@ -19,7 +19,7 @@ class _Favorites extends FavoritesController {
   final Set<String> busy = <String>{};
 
   @override
-  Future<void> load(Iterable<String> ids) async {
+  Future<void> load(Iterable<String> ids, {bool force = false}) async {
     loads++;
   }
 

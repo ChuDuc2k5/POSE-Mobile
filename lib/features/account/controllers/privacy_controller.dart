@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../../core/network/api_exception.dart';
+import '../models/profile.dart';
 import '../services/account_service.dart';
 
 class PrivacyController extends ChangeNotifier {

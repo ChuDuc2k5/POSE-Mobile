@@ -7,8 +7,6 @@ import '../../../core/network/api_client.dart';
 import '../../../core/network/wake_up_retry.dart';
 import '../models/profile.dart';
 
-export '../models/profile.dart';
-
 class AvatarPick {
   const AvatarPick({
     required this.bytes,

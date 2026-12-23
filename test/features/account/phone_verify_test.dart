@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:pose_mobile/core/network/api_exception.dart';
 import 'package:pose_mobile/features/account/controllers/phone_verify_controller.dart';
 import 'package:pose_mobile/features/account/controllers/profile_controller.dart';
+import 'package:pose_mobile/features/account/models/profile.dart';
 import 'package:pose_mobile/features/account/services/account_service.dart';
 import 'package:pose_mobile/features/account/views/widgets/otp_code_input.dart';
 import 'package:pose_mobile/features/account/views/widgets/phone_number_field.dart';

@@ -54,7 +54,11 @@ class _PhoneBodyState extends State<_PhoneBody> with WidgetsBindingObserver {
     if (!_observing) {
       WidgetsBinding.instance.addObserver(this);
       _observing = true;
-      context.read<PhoneVerifyController>().ensureProfile();
+      // It may notify at once when the profile is already known, which is not
+      // allowed while the page is being built.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) context.read<PhoneVerifyController>().ensureProfile();
+      });
     }
   }
 
