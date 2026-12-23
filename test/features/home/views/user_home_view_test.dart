@@ -232,7 +232,7 @@ void main() {
     await tester.drag(find.byType(ListView).first, const Offset(0, -500));
     await tester.pump();
     await tester.tap(chip);
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
     expect(find.text('Trợ lý AI'), findsWidgets);
   });
 
@@ -424,25 +424,25 @@ void main() {
     await pumpHome(tester, feed: emptyFeed());
 
     await tester.tap(find.text('Tìm bất động sản').first);
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
     expect(find.byType(SearchView), findsWidgets);
     await tester.tap(find.text('Trang chủ'));
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
 
     await tester.tap(find.text('Nhận tư vấn'));
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
     expect(find.text('Trợ lý AI'), findsWidgets);
     await tester.tap(find.text('Trang chủ'));
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
 
     await tester.tap(find.byTooltip('Tài khoản'));
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
     expect(find.text('Minh Anh'), findsOneWidget);
     await tester.tap(find.text('Trang chủ'));
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
 
     await tester.tap(find.byTooltip('Bộ lọc'));
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
     expect(find.text('Bộ lọc'), findsOneWidget);
   });
 
@@ -479,4 +479,10 @@ void main() {
     tester.view.resetDevicePixelRatio();
     tester.platformDispatcher.clearTextScaleFactorTestValue();
   });
+}
+
+Future<void> _settleChat(WidgetTester tester) async {
+  for (int step = 0; step < 12; step++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
 }

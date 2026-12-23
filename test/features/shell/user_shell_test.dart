@@ -40,16 +40,16 @@ void main() {
       profile: harness.dependencies.profile,
     );
     await tester.pumpWidget(TeravaApp(dependencies: dependencies));
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
 
     expect(find.byKey(const ValueKey<String>('visible-nav')), findsOneWidget);
     final GoRouter router = GoRouter.of(tester.element(find.byType(UserShell)));
     await tester.tap(find.byKey(const ValueKey<String>('bottom-nav-item-2')));
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
 
     chat.hasMessages = true;
     chat.notifyListeners();
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
     expect(find.byKey(const ValueKey<String>('hidden-nav')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('visible-nav')), findsNothing);
     await tester.tapAt(const Offset(200, 580));
@@ -60,23 +60,23 @@ void main() {
     );
 
     chat.startNew();
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
     expect(find.byKey(const ValueKey<String>('visible-nav')), findsOneWidget);
     router.go(AppRoutePaths.notifications);
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
     expect(find.byKey(const ValueKey<String>('visible-nav')), findsOneWidget);
 
     await tester.tap(find.byKey(const ValueKey<String>('bottom-nav-item-2')));
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
     tester.view.devicePixelRatio = 1;
     tester.view.viewInsets = const FakeViewPadding(bottom: 240);
     addTearDown(tester.view.resetViewInsets);
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
     expect(find.byKey(const ValueKey<String>('hidden-nav')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('visible-nav')), findsNothing);
 
     tester.view.viewInsets = FakeViewPadding.zero;
-    await tester.pumpAndSettle();
+    await _settleChat(tester);
     expect(find.byKey(const ValueKey<String>('visible-nav')), findsOneWidget);
   });
 }
@@ -103,5 +103,11 @@ class _TestChatController extends ChatController {
   void startNew({Property? about}) {
     hasMessages = false;
     notifyListeners();
+  }
+}
+
+Future<void> _settleChat(WidgetTester tester) async {
+  for (int step = 0; step < 12; step++) {
+    await tester.pump(const Duration(milliseconds: 100));
   }
 }

@@ -212,10 +212,16 @@ void main() {
     testWidgets('$label opens its tab', (WidgetTester tester) async {
       await open(tester, '/properties/$_id');
       await tester.tap(find.bySemanticsLabel(label).first);
-      await tester.pumpAndSettle();
+      await _settleChat(tester);
       expect(find.byType(PropertyDetailView), findsNothing);
       expect(find.byType(BottomNav), findsOneWidget);
       expect(find.text(destination), findsWidgets);
     });
+  }
+}
+
+Future<void> _settleChat(WidgetTester tester) async {
+  for (int step = 0; step < 12; step++) {
+    await tester.pump(const Duration(milliseconds: 100));
   }
 }
