@@ -17,9 +17,9 @@ class FavoritesController extends ChangeNotifier {
   bool isSaved(String id) => _saved.contains(id);
   bool isBusy(String id) => _busy.contains(id);
 
-  Future<void> load(Iterable<String> ids) async {
+  Future<void> load(Iterable<String> ids, {bool force = false}) async {
     final List<String> unknown = ids
-        .where((String id) => id.isNotEmpty && !_known.contains(id))
+        .where((String id) => id.isNotEmpty && (force || !_known.contains(id)))
         .toSet()
         .toList();
     if (unknown.isEmpty || _disposed) {

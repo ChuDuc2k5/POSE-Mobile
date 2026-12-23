@@ -30,8 +30,12 @@ class ApiClient {
   final TokenProvider? tokenProvider;
   Future<bool>? _refreshing;
 
-  Future<Map<String, dynamic>> get(String path, {Map<String, String>? query}) {
-    return _send('GET', path, query: query);
+  Future<Map<String, dynamic>> get(
+    String path, {
+    Map<String, String>? query,
+    CancelToken? cancelToken,
+  }) {
+    return _send('GET', path, query: query, cancelToken: cancelToken);
   }
 
   Future<Map<String, dynamic>> put(String path, {Map<String, dynamic>? body}) {
@@ -291,8 +295,15 @@ class ApiClient {
     String path, {
     Map<String, dynamic>? body,
     String? tokenOverride,
+    CancelToken? cancelToken,
   }) {
-    return _send('POST', path, body: body, tokenOverride: tokenOverride);
+    return _send(
+      'POST',
+      path,
+      body: body,
+      tokenOverride: tokenOverride,
+      cancelToken: cancelToken,
+    );
   }
 
   Future<Map<String, dynamic>> patch(
@@ -312,6 +323,7 @@ class ApiClient {
     Map<String, dynamic>? body,
     String? tokenOverride,
     Map<String, String>? query,
+    CancelToken? cancelToken,
     bool retried = false,
   }) async {
     final bool authEndpoint = _isAuthEndpoint(path);
@@ -327,6 +339,7 @@ class ApiClient {
         path,
         data: body,
         queryParameters: query,
+        cancelToken: cancelToken,
         options: Options(
           method: method,
           headers: <String, String>{
@@ -350,12 +363,20 @@ class ApiClient {
             body: body,
             tokenOverride: currentToken,
             query: query,
+            cancelToken: cancelToken,
             retried: true,
           );
         }
         final bool refreshed = await _refreshToken();
         if (refreshed && tokenProvider?.accessToken != null) {
-          return _send(method, path, body: body, query: query, retried: true);
+          return _send(
+            method,
+            path,
+            body: body,
+            query: query,
+            cancelToken: cancelToken,
+            retried: true,
+          );
         }
         throw _unauthorized();
       }

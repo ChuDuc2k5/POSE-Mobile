@@ -46,6 +46,26 @@ class AppDependencies {
     final AssistantService resolvedAssistant =
         assistant ?? AssistantService(api);
     final AccountService resolvedAccount = account ?? AccountService(api);
+    final FavoritesController resolvedFavorites =
+        favorites ?? FavoritesController(resolvedProperties);
+    final HistoryController resolvedHistory =
+        history ??
+        HistoryController(
+          resolvedAssistant,
+          resolvedStore,
+          userId: () => sessions.session?.user.id ?? '',
+        );
+    late final ChatController resolvedChat;
+    resolvedChat =
+        chat ??
+        ChatController(
+          resolvedAssistant,
+          onFavoriteSaved: (List<String> ids) {
+            resolvedFavorites.load(ids, force: true);
+          },
+          onHistoryChanged: resolvedHistory.load,
+          onSessionGone: resolvedHistory.remove,
+        );
     return AppDependencies._(
       config: config,
       api: api,
@@ -57,10 +77,10 @@ class AppDependencies {
       store: resolvedStore,
       appointments: appointments ?? AppointmentService(api),
       properties: resolvedProperties,
-      favorites: favorites ?? FavoritesController(resolvedProperties),
+      favorites: resolvedFavorites,
       assistant: resolvedAssistant,
-      chat: chat ?? ChatController(resolvedAssistant),
-      history: history ?? HistoryController(resolvedAssistant, resolvedStore),
+      chat: resolvedChat,
+      history: resolvedHistory,
       account: resolvedAccount,
       profile: profile ?? ProfileController(resolvedAccount, sessions),
     );

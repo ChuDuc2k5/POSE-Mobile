@@ -217,11 +217,11 @@ List<ChatAction> _actions(Object? value) => value is List
           .toList()
     : <ChatAction>[];
 ChatStatus _status(Object? value) => ChatStatus.values.firstWhere(
-  (item) => item.name == value,
+  (item) => item.name == '$value'.toLowerCase(),
   orElse: () => ChatStatus.done,
 );
 ChatActionState _actionState(Object? value) =>
     ChatActionState.values.firstWhere(
-      (item) => item.name == value,
+      (item) => item.name == '$value'.toLowerCase(),
       orElse: () => ChatActionState.pending,
     );
