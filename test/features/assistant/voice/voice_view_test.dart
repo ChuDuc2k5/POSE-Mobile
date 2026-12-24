@@ -5,12 +5,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pose_mobile/core/theme/app_colors.dart';
+import 'package:pose_mobile/core/theme/app_text_styles.dart';
 import 'package:pose_mobile/features/assistant/controllers/voice_controller.dart';
 import 'package:pose_mobile/features/assistant/models/chat_models.dart';
 import 'package:pose_mobile/features/assistant/services/voice_service.dart';
 import 'package:pose_mobile/features/assistant/views/voice_view.dart';
 import 'package:pose_mobile/features/assistant/views/widgets/voice_actions.dart';
 import 'package:pose_mobile/features/assistant/views/widgets/voice_content.dart';
+import 'package:pose_mobile/features/assistant/views/widgets/voice_header.dart';
 import 'package:pose_mobile/features/assistant/views/widgets/voice_orb.dart';
 import 'package:provider/provider.dart';
 
@@ -281,6 +284,77 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byType(VoiceOrb), findsOneWidget);
   });
+  testWidgets('voice header keeps its title centred', (t) async {
+    t.view
+      ..physicalSize = const Size(412, 100)
+      ..devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    const String title = 'CHẾ ĐỘ GIỌNG NÓI';
+    final TextStyle style = AppTextStyles.mono(
+      color: AppColors.onDark,
+      fontSize: 10,
+    );
+    await t.pumpWidget(
+      MaterialApp(
+        home: SizedBox(
+          width: 412,
+          height: 56,
+          child: Center(child: Text(title, style: style)),
+        ),
+      ),
+    );
+    final double naturalHeight = t.getRect(find.text(title)).height;
+    await t.pumpWidget(
+      const MaterialApp(
+        home: SizedBox(
+          width: 412,
+          height: 56,
+          child: VoiceHeader(onBack: _noop, listening: true),
+        ),
+      ),
+    );
+    final Rect titleRect = t.getRect(find.text(title));
+    expect(titleRect.center.dx, closeTo(206, 1));
+    expect(titleRect.height, closeTo(naturalHeight, .01));
+  });
+  testWidgets('voice header fits 320 px at text scale 1.3', (t) async {
+    t.view
+      ..physicalSize = const Size(320, 100)
+      ..devicePixelRatio = 1;
+    t.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(t.view.reset);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await t.pumpWidget(
+      const MaterialApp(
+        home: SizedBox(
+          width: 320,
+          height: 56,
+          child: VoiceHeader(onBack: _noop, listening: true),
+        ),
+      ),
+    );
+    final Rect titleRect = t.getRect(find.text('CHẾ ĐỘ GIỌNG NÓI'));
+    final Rect recordingRect = t.getRect(find.text('ĐANG GHI ÂM'));
+    expect(titleRect.center.dx, closeTo(160, 1));
+    expect(titleRect.right, lessThanOrEqualTo(recordingRect.left));
+    expect(t.takeException(), isNull);
+  });
+  testWidgets('voice orb rings use most of the width', (t) async {
+    await page(t);
+    final Rect orbRect = t.getRect(find.byType(VoiceOrb));
+    expect(orbRect.width, greaterThanOrEqualTo(412 * .7));
+    expect(orbRect.height, closeTo(orbRect.width, .01));
+  });
+  testWidgets(
+    'voice content has no scroll extent while listening without an answer',
+    (t) async {
+      await page(t);
+      final ScrollableState scrollable = t.state<ScrollableState>(
+        find.byType(Scrollable).first,
+      );
+      expect(scrollable.position.maxScrollExtent, closeTo(0, .01));
+    },
+  );
   testWidgets('back releases microphone and speech', (t) async {
     final PageHarness h = await page(t);
     h.engine.speakCompleter = Completer<void>();

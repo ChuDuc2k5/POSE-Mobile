@@ -52,7 +52,7 @@ class ProfileCard extends StatelessWidget {
                 initials: initials(name, session.email),
                 onCamera: () => showAvatarSheet(context),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 6),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

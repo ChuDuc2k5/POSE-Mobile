@@ -116,8 +116,8 @@ class _VoiceOrbState extends State<VoiceOrb>
                         ? widget.soundLevel.clamp(0, 1).toDouble()
                         : 0;
                     final double coreSize =
-                        widget.dimension * .48 +
-                        level * widget.dimension * .06 +
+                        widget.dimension * .34 +
+                        level * widget.dimension * .05 +
                         motion * widget.dimension * .04 +
                         (_hovered ? 6 : 0);
                     final double ringScale = widget.dimension / 184;
@@ -126,9 +126,10 @@ class _VoiceOrbState extends State<VoiceOrb>
                       child: Stack(
                         alignment: Alignment.center,
                         children: <Widget>[
-                          _ring(184 * ringScale, .10, motion, 0),
-                          _ring(148 * ringScale, .14, motion, 1),
-                          _ring(116 * ringScale, .20, motion, 2),
+                          _ring(184 * ringScale, .08, motion, 0),
+                          _ring(156 * ringScale, .12, motion, 1),
+                          _ring(128 * ringScale, .17, motion, 2),
+                          _ring(104 * ringScale, .22, motion, 3),
                           SizedBox.square(
                             dimension: coreSize,
                             child: DecoratedBox(

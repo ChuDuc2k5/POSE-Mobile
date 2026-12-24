@@ -16,44 +16,66 @@ class VoiceHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 56,
-      child: Row(
-        children: <Widget>[
-          MotionIconButton(
-            icon: LucideIcons.arrowLeft,
-            label: 'Quay lại',
-            color: AppColors.onDark,
-            onPressed: onBack,
-          ),
-          Expanded(
-            child: Text(
-              'CHẾ ĐỘ GIỌNG NÓI',
-              textAlign: TextAlign.center,
-              style: AppTextStyles.mono(color: AppColors.onDark, fontSize: 10),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        child: Stack(
+          children: <Widget>[
+            Align(
+              alignment: Alignment.centerLeft,
+              child: MotionIconButton(
+                icon: LucideIcons.arrowLeft,
+                label: 'Quay lại',
+                color: AppColors.onDark,
+                onPressed: onBack,
+              ),
             ),
-          ),
-          SizedBox(
-            width: 104,
-            child: listening
-                ? FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: <Widget>[
-                        const _RecordingDot(),
-                        const SizedBox(width: 5),
-                        Text(
-                          'ĐANG GHI ÂM',
-                          style: AppTextStyles.mono(
-                            color: AppColors.accentSoft,
-                            fontSize: 9,
-                          ),
-                        ),
-                      ],
+            Center(
+              child: SizedBox(
+                width:
+                    ((MediaQuery.sizeOf(context).width - 24) -
+                            (listening ? 208 : 96))
+                        .clamp(0.0, MediaQuery.sizeOf(context).width - 24)
+                        .toDouble(),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    'CHẾ ĐỘ GIỌNG NÓI',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.mono(
+                      color: AppColors.onDark,
+                      fontSize: 10,
                     ),
-                  )
-                : const SizedBox.shrink(),
-          ),
-        ],
+                  ),
+                ),
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: SizedBox(
+                width: 104,
+                child: listening
+                    ? FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: <Widget>[
+                            const _RecordingDot(),
+                            const SizedBox(width: 5),
+                            Text(
+                              'ĐANG GHI ÂM',
+                              style: AppTextStyles.mono(
+                                color: AppColors.accentSoft,
+                                fontSize: 9,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : const SizedBox.shrink(),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

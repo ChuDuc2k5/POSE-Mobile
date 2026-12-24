@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
@@ -43,14 +45,25 @@ class VoiceContent extends StatelessWidget {
         controller.status == VoiceStatus.unavailable;
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
-        final double orbSize = constraints.maxHeight < 620 ? 120 : 168;
+        final double topAir = constraints.maxHeight < 620 ? 24 : 32;
+        final double availableWidth = (constraints.maxWidth - 48)
+            .clamp(0.0, constraints.maxWidth)
+            .toDouble();
+        final double orbSize = math.min(
+          availableWidth * .86,
+          constraints.maxHeight * .62,
+        );
         final double answerHeight = (constraints.maxHeight * .30)
             .clamp(100, 230)
             .toDouble();
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(24, 8, 24, 8),
+          padding: EdgeInsets.fromLTRB(24, topAir, 24, 8),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: constraints.maxHeight - 16),
+            constraints: BoxConstraints(
+              minHeight: (constraints.maxHeight - topAir - 8)
+                  .clamp(0.0, constraints.maxHeight)
+                  .toDouble(),
+            ),
             child: Column(
               children: <Widget>[
                 ValueListenableBuilder<double>(

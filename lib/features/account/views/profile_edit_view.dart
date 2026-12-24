@@ -147,11 +147,17 @@ class _ProfileEditViewState extends State<ProfileEditView> {
                           padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                           children: <Widget>[
                             Center(
-                              child: ProfileAvatar(
-                                profile: profile,
-                                initials: _initials(_name.text, session.email),
-                                size: 96,
-                                onCamera: () => showAvatarSheet(context),
+                              child: Transform.translate(
+                                offset: const Offset(10, 0),
+                                child: ProfileAvatar(
+                                  profile: profile,
+                                  initials: _initials(
+                                    _name.text,
+                                    session.email,
+                                  ),
+                                  size: 96,
+                                  onCamera: () => showAvatarSheet(context),
+                                ),
                               ),
                             ),
                             const SizedBox(height: 8),
