@@ -1,6 +1,7 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/images/disk_cached_image.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 
@@ -101,7 +102,7 @@ Widget _networkImage(BuildContext context, String? url, int cacheWidth) {
     return const _Placeholder();
   }
   return Image(
-    image: ResizeImage.resizeIfNeeded(cacheWidth, null, NetworkImage(url)),
+    image: ResizeImage.resizeIfNeeded(cacheWidth, null, DiskCachedImage(url)),
     fit: _PropertyImageOptions.of(context),
     frameBuilder:
         (
