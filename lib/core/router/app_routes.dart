@@ -26,4 +26,6 @@ abstract final class AppRoutePaths {
   static const String assistantVoice = '/assistant/voice';
   static const String conversations = '/conversations';
   static const String appointments = '/appointments';
+  static const String saved = '/saved';
+  static const String inquiries = '/inquiries';
 }

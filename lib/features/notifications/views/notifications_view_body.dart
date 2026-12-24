@@ -184,7 +184,7 @@ extension _NotificationsViewBody on _NotificationsViewState {
     );
     final String screen = target?.screen.toLowerCase() ?? '';
     if (target != null &&
-        ((screen == 'property' && notificationTargetHasDetailRoute(target)) ||
+        (notificationTargetHasDetailRoute(target) ||
             screen == 'conversation' ||
             screen == 'message')) {
       openNotificationTarget(GoRouter.of(context), target);

@@ -17,6 +17,24 @@ class FavoritesController extends ChangeNotifier {
   bool isSaved(String id) => _saved.contains(id);
   bool isBusy(String id) => _busy.contains(id);
 
+  /// Take this before asking for a list of bookmarks, for [remember].
+  Map<String, int> versions() => Map<String, int>.of(_versions);
+
+  /// Marks [ids] as saved, except those changed since [before] was taken: the
+  /// list the server sent is older than that change.
+  void remember(Iterable<String> ids, Map<String, int> before) {
+    if (_disposed) {
+      return;
+    }
+    for (final String id in ids) {
+      if (_versions[id] == before[id] && !_busy.contains(id)) {
+        _known.add(id);
+        _saved.add(id);
+      }
+    }
+    _notify();
+  }
+
   Future<void> load(Iterable<String> ids, {bool force = false}) async {
     final List<String> unknown = ids
         .where((String id) => id.isNotEmpty && (force || !_known.contains(id)))

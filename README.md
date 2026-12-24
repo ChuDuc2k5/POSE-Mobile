@@ -161,8 +161,8 @@ Code theo MVC và feature-first, dùng `provider` để quản lý trạng thái
 - `lib/app`: khởi tạo ứng dụng, dependency injection và router.
 - `lib/core`: cấu hình, mạng Dio, secure store, theme và widget dùng chung.
 - `lib/features/<tên>`: mỗi chức năng có thể gồm `models`, `services`, `controllers` và `views`.
-  Hiện có `account`, `appointment`, `assistant`, `auth`, `home`, `messages`, `notifications`,
-  `property`, `push`, `search` và `shell`.
+  Hiện có `account`, `appointment`, `assistant`, `auth`, `home`, `inquiry`, `messages`, `notifications`,
+  `property`, `push`, `saved`, `search` và `shell`.
 - `test`: test theo cùng cấu trúc.
 
 Phần dành cho User đã có trong app; các màn hình nghiệp vụ của Sales chưa làm.

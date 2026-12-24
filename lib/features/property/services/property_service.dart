@@ -1,6 +1,7 @@
 import '../../../core/config/app_config.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/wake_up_retry.dart';
+import '../../saved/models/saved_property.dart';
 import '../models/home_feed.dart';
 import '../models/property.dart';
 import '../models/property_detail.dart';
@@ -105,6 +106,19 @@ class PropertyService {
     );
     final Object? saved = response['ids'];
     return saved is List ? saved.whereType<String>().toSet() : <String>{};
+  }
+
+  Future<SavedPropertyPage> favourites({
+    int page = 1,
+    int pageSize = 50,
+  }) async {
+    final Map<String, dynamic> response = await withWakeUp(
+      () => client.get(
+        '/customer/favorites',
+        query: <String, String>{'page': '$page', 'pageSize': '$pageSize'},
+      ),
+    );
+    return SavedPropertyPage.fromJson(response, page: page, pageSize: pageSize);
   }
 
   Future<void> saveFavourite(String id) async {

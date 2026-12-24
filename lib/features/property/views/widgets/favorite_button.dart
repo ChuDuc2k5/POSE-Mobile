@@ -1,8 +1,10 @@
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../../core/router/app_routes.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_motion.dart';
 import '../../controllers/favorites_controller.dart';
@@ -77,9 +79,22 @@ class _FavoriteButtonState extends State<FavoriteButton>
     if (!context.mounted) {
       return;
     }
+    final GoRouter? router = GoRouter.maybeOf(context);
     final String message = error ?? (wasSaved ? 'Đã bỏ lưu' : 'Đã lưu');
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
+      ..showSnackBar(
+        SnackBar(
+          persist: false,
+          content: Text(message),
+          action: error != null || wasSaved || router == null
+              ? null
+              : SnackBarAction(
+                  label: 'Xem đã lưu',
+                  textColor: AppColors.onDark,
+                  onPressed: () => router.push(AppRoutePaths.saved),
+                ),
+        ),
+      );
   }
 }

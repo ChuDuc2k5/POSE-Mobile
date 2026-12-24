@@ -24,6 +24,7 @@ import '../features/notifications/views/notification_navigation.dart';
 import '../features/notifications/models/notification_target.dart';
 import 'dependencies.dart';
 import 'router.dart';
+import '../features/inquiry/services/inquiry_service.dart';
 import '../features/messages/controllers/conversations_controller.dart';
 import '../features/messages/services/messages_service.dart';
 import '../features/messages/services/messages_realtime.dart';
@@ -123,6 +124,7 @@ class _TeravaAppState extends State<TeravaApp> {
         Provider<AppointmentService>.value(
           value: widget.dependencies.appointments,
         ),
+        Provider<InquiryService>.value(value: widget.dependencies.inquiries),
         ChangeNotifierProvider<ConversationsController>.value(
           value: widget.dependencies.conversations,
         ),

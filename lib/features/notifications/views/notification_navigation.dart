@@ -21,11 +21,15 @@ void openNotificationTarget(GoRouter router, NotificationTarget target) {
     router.push('${AppRoutePaths.appointments}/${target.id}');
     return;
   }
+  if (screen == 'inquiry' && notificationTargetHasDetailRoute(target)) {
+    router.push('${AppRoutePaths.inquiries}/${target.id}');
+    return;
+  }
   router.go(AppRoutePaths.notifications);
 }
 
 bool notificationTargetHasDetailRoute(NotificationTarget target) {
-  const Set<String> screens = <String>{'property', 'appointment'};
+  const Set<String> screens = <String>{'property', 'appointment', 'inquiry'};
   return screens.contains(target.screen.toLowerCase()) && _isUuid(target.id);
 }
 

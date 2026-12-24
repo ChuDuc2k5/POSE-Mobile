@@ -26,6 +26,10 @@ import '../features/auth/views/welcome_view.dart';
 import '../features/account/views/account_view.dart';
 import '../features/appointment/views/appointment_detail_view.dart';
 import '../features/appointment/views/my_appointments_view.dart';
+import '../features/inquiry/models/inquiry.dart';
+import '../features/inquiry/views/inquiries_view.dart';
+import '../features/inquiry/views/inquiry_detail_view.dart';
+import '../features/saved/views/saved_view.dart';
 import '../features/messages/views/conversation_view.dart';
 import '../features/messages/views/messages_view.dart';
 import '../features/account/views/profile_edit_view.dart';
@@ -86,7 +90,9 @@ String? sessionRedirect(SessionController session, String location) {
             location == '/results' ||
             location.startsWith('/properties') ||
             location.startsWith(AppRoutePaths.conversations) ||
-            location.startsWith(AppRoutePaths.appointments))) {
+            location.startsWith(AppRoutePaths.appointments) ||
+            location == AppRoutePaths.saved ||
+            location.startsWith(AppRoutePaths.inquiries))) {
       return AppRoutePaths.salesHome;
     }
     if (session.role == UserRole.user && location == AppRoutePaths.salesHome) {
@@ -275,6 +281,28 @@ GoRouter createRouter(AppDependencies dependencies) {
           c,
           s,
           AppointmentDetailView(id: s.pathParameters['id']!),
+        ),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.saved,
+        pageBuilder: (c, s) => _motionPage(c, s, const SavedView()),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.inquiries,
+        pageBuilder: (c, s) => _motionPage(c, s, const InquiriesView()),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: '${AppRoutePaths.inquiries}/:id',
+        pageBuilder: (c, s) => _motionPage(
+          c,
+          s,
+          InquiryDetailView(
+            id: s.pathParameters['id']!,
+            initial: s.extra is Inquiry ? s.extra as Inquiry : null,
+          ),
         ),
       ),
       StatefulShellRoute.indexedStack(
