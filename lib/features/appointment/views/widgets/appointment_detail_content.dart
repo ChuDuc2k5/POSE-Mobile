@@ -6,17 +6,20 @@ import '../../../../core/router/property_navigation.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/hover_lift.dart';
-import '../../../../core/widgets/motion_icon_button.dart';
+import '../../../../core/widgets/link_button.dart';
 import '../../../../core/widgets/pressable.dart';
-import '../../../messages/views/start_conversation.dart';
 import '../../../property/models/property_detail.dart';
 import '../../../property/models/property_format.dart';
 import '../../../property/views/widgets/property_image.dart';
 import '../../models/my_appointment.dart';
+import '../../services/calendar_launcher.dart';
 import '../../utils/appointment_map_link.dart';
 import '../../utils/appointment_time.dart';
-import 'advisor_avatar.dart';
+import '../../utils/calendar_event.dart';
+import 'advisor_card.dart';
+import 'appointment_info_card.dart';
 import 'appointment_status_pill.dart';
+import 'review_card.dart';
 
 class AppointmentDetailContent extends StatelessWidget {
   const AppointmentDetailContent({
@@ -25,12 +28,16 @@ class AppointmentDetailContent extends StatelessWidget {
     required this.home,
     required this.imageUrl,
     required this.now,
+    required this.onReview,
+    this.addToCalendar = openCalendar,
   });
 
   final MyAppointment item;
   final PropertyDetail? home;
   final String? imageUrl;
   final DateTime now;
+  final VoidCallback onReview;
+  final Future<bool> Function(CalendarEvent event) addToCalendar;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +92,7 @@ class AppointmentDetailContent extends StatelessWidget {
           Text(homeFacts.join(' · '), style: AppTextStyles.caption),
         ],
         const SizedBox(height: 14),
-        _InfoCard(
+        AppointmentInfoCard(
           children: <Widget>[
             Row(
               children: <Widget>[
@@ -134,33 +141,20 @@ class AppointmentDetailContent extends StatelessWidget {
                 ],
               ),
             ],
+            if (item.canCancel(now))
+              LinkButton(
+                onPressed: () => _addToCalendar(context, location),
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                child: const Text('Thêm vào lịch điện thoại'),
+              ),
           ],
         ),
         const SizedBox(height: 12),
-        _InfoCard(
-          children: <Widget>[
-            Text('CHUYÊN VIÊN PHỤ TRÁCH', style: AppTextStyles.mono()),
-            const SizedBox(height: 10),
-            Row(
-              children: <Widget>[
-                AdvisorAvatar(name: item.advisorName, radius: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    item.advisorName ?? 'Đang sắp xếp chuyên viên',
-                    style: AppTextStyles.label,
-                  ),
-                ),
-                MotionIconButton(
-                  label: 'Nhắn chuyên viên',
-                  onPressed: () =>
-                      startConversation(context, propertyId: item.propertyId),
-                  icon: LucideIcons.messageCircle,
-                ),
-              ],
-            ),
-          ],
-        ),
+        AdvisorCard(item: item),
+        if (item.status == AppointmentStatus.completed) ...<Widget>[
+          const SizedBox(height: 12),
+          ReviewCard(review: item.review, onReview: onReview),
+        ],
         if (item.notes?.trim().isNotEmpty == true) ...<Widget>[
           const SizedBox(height: 12),
           _TextCard(title: 'GHI CHÚ', text: item.notes!),
@@ -172,6 +166,17 @@ class AppointmentDetailContent extends StatelessWidget {
         ],
       ],
     );
+  }
+
+  Future<void> _addToCalendar(BuildContext context, String location) async {
+    final bool opened = await addToCalendar(
+      CalendarEvent.of(item, location: location),
+    );
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Không thể mở ứng dụng lịch.')),
+      );
+    }
   }
 
   Future<void> _openMap(BuildContext context, String location) async {
@@ -192,32 +197,13 @@ class AppointmentDetailContent extends StatelessWidget {
   }
 }
 
-class _InfoCard extends StatelessWidget {
-  const _InfoCard({required this.children});
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.all(14),
-    decoration: BoxDecoration(
-      color: AppColors.surface,
-      borderRadius: BorderRadius.circular(16),
-      border: Border.all(color: AppColors.line),
-    ),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: children,
-    ),
-  );
-}
-
 class _TextCard extends StatelessWidget {
   const _TextCard({required this.title, required this.text});
   final String title;
   final String text;
 
   @override
-  Widget build(BuildContext context) => _InfoCard(
+  Widget build(BuildContext context) => AppointmentInfoCard(
     children: <Widget>[
       Text(title, style: AppTextStyles.mono()),
       const SizedBox(height: 8),

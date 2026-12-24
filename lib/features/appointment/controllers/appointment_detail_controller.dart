@@ -84,6 +84,11 @@ class AppointmentDetailController extends ChangeNotifier {
     _notify();
   }
 
+  void markReviewed(MyAppointment value) {
+    appointment = value;
+    _notify();
+  }
+
   Future<void> _loadHome(String propertyId, int run) async {
     try {
       final PropertyDetail result = await properties.detail(propertyId);

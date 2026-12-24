@@ -26,6 +26,25 @@ enum AppointmentStatus {
   }
 }
 
+/// What the customer said about a finished viewing.
+class AppointmentReview {
+  const AppointmentReview({required this.rating, this.comment = ''});
+
+  final int rating;
+  final String comment;
+
+  static AppointmentReview? fromJson(Object? json) {
+    if (json is! Map) return null;
+    final Object? rating = json['rating'];
+    if (rating is! int || rating < 1 || rating > 5) return null;
+    final Object? comment = json['comment'];
+    return AppointmentReview(
+      rating: rating,
+      comment: comment is String ? comment.trim() : '',
+    );
+  }
+}
+
 /// A viewing the signed-in customer booked.
 class MyAppointment {
   const MyAppointment({
@@ -34,11 +53,13 @@ class MyAppointment {
     required this.status,
     this.endsAt,
     this.advisorName,
+    this.advisorPhone,
     this.propertyId,
     this.propertyName,
     this.thumbnailId,
     this.notes,
     this.cancelReason,
+    this.review,
   });
 
   final String id;
@@ -48,11 +69,15 @@ class MyAppointment {
   final DateTime? endsAt;
   final AppointmentStatus status;
   final String? advisorName;
+
+  /// Only sent while the visit is still open.
+  final String? advisorPhone;
   final String? propertyId;
   final String? propertyName;
   final String? thumbnailId;
   final String? notes;
   final String? cancelReason;
+  final AppointmentReview? review;
 
   bool canCancel(DateTime now) {
     return startsAt.isAfter(now) &&
@@ -75,11 +100,13 @@ class MyAppointment {
       endsAt: _date(json['ends_at']),
       status: AppointmentStatus.parse(json['status']),
       advisorName: _text(json['sales_name']),
+      advisorPhone: _text(json['sales_phone']),
       propertyId: _text(home['id']),
       propertyName: _text(home['name']),
       thumbnailId: _text(home['thumbnail_id']),
       notes: _text(json['notes']),
       cancelReason: _text(json['cancel_reason']),
+      review: AppointmentReview.fromJson(json['review']),
     );
   }
 

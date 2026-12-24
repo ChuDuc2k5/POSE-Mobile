@@ -12,6 +12,7 @@ import '../controllers/appointment_detail_controller.dart';
 import '../models/my_appointment.dart';
 import '../services/appointment_service.dart';
 import 'reschedule_sheet.dart';
+import 'review_sheet.dart';
 import 'widgets/appointment_detail_actions.dart';
 import 'widgets/appointment_detail_content.dart';
 import 'widgets/cancel_appointment_dialog.dart';
@@ -86,6 +87,8 @@ class _DetailBody extends StatelessWidget {
                               home: controller.home,
                               imageUrl: controller.imageUrl,
                               now: controller.clock().toUtc(),
+                              onReview: () =>
+                                  _showReview(context, controller, item),
                             ),
                           ],
                         ),
@@ -144,6 +147,24 @@ class _DetailBody extends StatelessWidget {
         controller.markMoved(controller.appointment!);
       }
     }
+  }
+
+  Future<void> _showReview(
+    BuildContext context,
+    AppointmentDetailController controller,
+    MyAppointment item,
+  ) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final MyAppointment? saved = await showReviewSheet(
+      context,
+      item,
+      controller.service,
+    );
+    if (saved == null || !context.mounted) return;
+    controller.markReviewed(saved);
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Cảm ơn bạn đã đánh giá.')),
+    );
   }
 
   Future<void> _showCancel(

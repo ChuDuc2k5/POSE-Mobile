@@ -105,6 +105,19 @@ class AppointmentService {
     return _item(response);
   }
 
+  /// Sending again replaces the earlier review.
+  Future<MyAppointment> review(
+    String id, {
+    required int rating,
+    required String comment,
+  }) async {
+    final Map<String, dynamic> response = await client.put(
+      '/customer/appointments/$id/review',
+      body: <String, dynamic>{'rating': rating, 'comment': comment},
+    );
+    return _item(response);
+  }
+
   static MyAppointment _item(Map<String, dynamic> response) {
     final Object? item = response['item'];
     final MyAppointment? result = item is Map
