@@ -33,14 +33,10 @@ extension ChatControllerRequests on ChatController {
     _offline = false;
     _waking = false;
     _lastFailedText = null;
+    _lastPhotoRequest = null;
+    _lastConfirmRequest = null;
     _cancelToken = CancelToken();
-    _wakeTimer?.cancel();
-    _wakeTimer = timerFactory(const Duration(seconds: 6), () {
-      if (_isCurrent(generation) && _busy) {
-        _waking = true;
-        _notify();
-      }
-    });
+    _startWakeTimer(generation, const Duration(seconds: 6));
     _notify();
     try {
       final ApiStream response = await service.chat(
@@ -119,10 +115,14 @@ extension ChatControllerRequests on ChatController {
         skippedCurrentUser = true;
         continue;
       }
-      if (message.status != ChatStatus.done || message.text.isEmpty) continue;
+      if (message.status != ChatStatus.done ||
+          (message.text.isEmpty && message.photoCount == 0)) {
+        continue;
+      }
+      final String content = _historyContent(message);
       final Map<String, dynamic> item = <String, dynamic>{
         'role': message.role.name,
-        'content': message.text.substring(0, min(8000, message.text.length)),
+        'content': content,
       };
       if (message.role == ChatRole.assistant) {
         final List<ChatSource> cards = message.sources.isNotEmpty
@@ -152,6 +152,25 @@ extension ChatControllerRequests on ChatController {
       'store_transcript': true,
       'property_id': _property?.id,
     };
+  }
+
+  String _historyContent(ChatMessage message) {
+    final String content = message.rawText ?? message.text;
+    final String value = content.isEmpty && message.photoCount > 0
+        ? 'Đọc ảnh bất động sản'
+        : content;
+    return value.substring(0, min(8000, value.length));
+  }
+
+  void _startWakeTimer(int generation, Duration delay) {
+    _wakeTimer?.cancel();
+    _waking = false;
+    _wakeTimer = timerFactory(delay, () {
+      if (_isCurrent(generation) && _busy) {
+        _waking = true;
+        _notify();
+      }
+    });
   }
 
   Future<void> _consume(ApiStream response, String id, int generation) async {

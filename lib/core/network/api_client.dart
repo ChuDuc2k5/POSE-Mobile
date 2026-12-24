@@ -9,6 +9,8 @@ import 'api_exception.dart';
 import 'token_provider.dart';
 import 'server_event.dart';
 
+part 'api_client_upload.dart';
+
 class ApiStream {
   const ApiStream({this.json, this.events})
     : assert((json == null) != (events == null));
@@ -40,69 +42,6 @@ class ApiClient {
 
   Future<Map<String, dynamic>> put(String path, {Map<String, dynamic>? body}) {
     return _send('PUT', path, body: body);
-  }
-
-  Future<Map<String, dynamic>> upload(
-    String path, {
-    required Map<String, String> fields,
-    required String fileField,
-    required List<int> bytes,
-    required String filename,
-    required String contentType,
-    CancelToken? cancelToken,
-  }) async {
-    final bool authEndpoint = _isAuthEndpoint(path);
-    if (!authEndpoint) await _refreshIfNeeded();
-    final String? token = tokenProvider?.accessToken;
-    if (!authEndpoint && tokenProvider != null && token == null) {
-      throw _unauthorized();
-    }
-    Future<Response<dynamic>> request(String? requestToken) {
-      final FormData form = FormData.fromMap(<String, dynamic>{
-        ...fields,
-        fileField: MultipartFile.fromBytes(
-          bytes,
-          filename: filename,
-          contentType: DioMediaType.parse(contentType),
-        ),
-      });
-      return dio.post<dynamic>(
-        path,
-        data: form,
-        cancelToken: cancelToken,
-        options: Options(
-          sendTimeout: const Duration(seconds: 60),
-          receiveTimeout: const Duration(seconds: 60),
-          contentType: Headers.multipartFormDataContentType,
-          headers: <String, dynamic>{
-            'X-POSE-Client': 'mobile',
-            'Content-Type': null,
-            if (requestToken != null) 'Authorization': 'Bearer $requestToken',
-          },
-        ),
-      );
-    }
-
-    try {
-      Response<dynamic> response = await request(token);
-      return _mapResponse(response.data);
-    } on DioException catch (exception) {
-      if (!authEndpoint && exception.response?.statusCode == 401) {
-        final bool refreshed = await _refreshToken();
-        if (refreshed) {
-          try {
-            final Response<dynamic> response = await request(
-              tokenProvider?.accessToken,
-            );
-            return _mapResponse(response.data);
-          } on DioException catch (retryException) {
-            throw await _mapDioExceptionAsync(retryException, authEndpoint);
-          }
-        }
-        throw _unauthorized();
-      }
-      throw await _mapDioExceptionAsync(exception, authEndpoint);
-    }
   }
 
   Future<ApiStream> postStream(
@@ -296,6 +235,7 @@ class ApiClient {
     Map<String, dynamic>? body,
     String? tokenOverride,
     CancelToken? cancelToken,
+    Duration? receiveTimeout,
   }) {
     return _send(
       'POST',
@@ -303,6 +243,7 @@ class ApiClient {
       body: body,
       tokenOverride: tokenOverride,
       cancelToken: cancelToken,
+      receiveTimeout: receiveTimeout,
     );
   }
 
@@ -324,6 +265,7 @@ class ApiClient {
     String? tokenOverride,
     Map<String, String>? query,
     CancelToken? cancelToken,
+    Duration? receiveTimeout,
     bool retried = false,
   }) async {
     final bool authEndpoint = _isAuthEndpoint(path);
@@ -342,6 +284,7 @@ class ApiClient {
         cancelToken: cancelToken,
         options: Options(
           method: method,
+          receiveTimeout: receiveTimeout,
           headers: <String, String>{
             'X-POSE-Client': 'mobile',
             'Content-Type': 'application/json',
@@ -364,6 +307,7 @@ class ApiClient {
             tokenOverride: currentToken,
             query: query,
             cancelToken: cancelToken,
+            receiveTimeout: receiveTimeout,
             retried: true,
           );
         }
@@ -375,6 +319,7 @@ class ApiClient {
             body: body,
             query: query,
             cancelToken: cancelToken,
+            receiveTimeout: receiveTimeout,
             retried: true,
           );
         }
@@ -503,10 +448,17 @@ class ApiClient {
     DioException exception,
     bool authEndpoint,
   ) async {
+    final Map<String, dynamic>? decodedData = await _responseData(
+      exception.response,
+    );
     return _mapDioException(
       exception,
       authEndpoint,
-      decodedData: await _responseData(exception.response),
+      messageOverride:
+          exception.response?.statusCode == 413 && decodedData == null
+          ? 'Ảnh quá lớn. Bạn thử gửi ít ảnh hơn.'
+          : null,
+      decodedData: decodedData,
     );
   }
 

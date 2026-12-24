@@ -44,6 +44,8 @@ extension ChatControllerAnswers on ChatController {
     required Map<String, dynamic>? clarify,
     required List<ChatAction> actions,
     Property? booking,
+    PhotoAnswer? photoAnswer,
+    String? photosOf,
   }) {
     final ChatAction? bookingAction = actions.cast<ChatAction?>().firstWhere(
       (ChatAction? action) => action?.tool == 'booking',
@@ -60,6 +62,8 @@ extension ChatControllerAnswers on ChatController {
       booking:
           booking ??
           (bookingAction == null ? null : _bookingFromAction(bookingAction)),
+      photoAnswer: photoAnswer,
+      photosOf: photosOf,
     );
   }
 
@@ -254,6 +258,8 @@ extension ChatControllerAnswers on ChatController {
     ChatChoices? choices,
     List<ChatAction>? actions,
     Property? booking,
+    PhotoAnswer? photoAnswer,
+    String? photosOf,
   }) {
     _messages = _messages
         .map(
@@ -266,6 +272,8 @@ extension ChatControllerAnswers on ChatController {
                   choices: choices,
                   actions: actions,
                   booking: booking,
+                  photoAnswer: photoAnswer,
+                  photosOf: photosOf,
                 )
               : message,
         )

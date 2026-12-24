@@ -2,6 +2,8 @@ import '../../../core/network/api_client.dart';
 
 import 'package:dio/dio.dart';
 
+import '../models/photo_chat_models.dart';
+
 class AssistantService {
   const AssistantService(this.client);
   final ApiClient client;
@@ -14,6 +16,47 @@ class AssistantService {
       '/ai/chat/stream',
       body: body,
       cancelToken: cancelToken,
+    );
+  }
+
+  Future<Map<String, dynamic>> sendPhotos(
+    List<ChatPhoto> photos, {
+    String message = '',
+    String? sessionId,
+    CancelToken? cancelToken,
+  }) {
+    return client.uploadFiles(
+      '/ai/chat/images',
+      fields: <String, String>{
+        if (message.isNotEmpty) 'message': message,
+        'mode': 'auto',
+        if (sessionId != null && sessionId.isNotEmpty) 'session_id': sessionId,
+        'store_transcript': 'true',
+      },
+      fileField: 'images',
+      files: photos
+          .map(
+            (ChatPhoto photo) => ApiUploadFile(
+              bytes: photo.bytes,
+              filename: photo.filename,
+              contentType: photo.contentType,
+            ),
+          )
+          .toList(growable: false),
+      cancelToken: cancelToken,
+      receiveTimeout: const Duration(seconds: 90),
+    );
+  }
+
+  Future<Map<String, dynamic>> confirmPhotos(
+    Map<String, dynamic> body,
+    CancelToken? cancelToken,
+  ) {
+    return client.post(
+      '/ai/chat/images/confirm',
+      body: body,
+      cancelToken: cancelToken,
+      receiveTimeout: const Duration(seconds: 90),
     );
   }
 

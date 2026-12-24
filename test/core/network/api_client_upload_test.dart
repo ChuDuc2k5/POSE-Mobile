@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pose_mobile/core/config/app_config.dart';
 import 'package:pose_mobile/core/network/api_client.dart';
+import 'package:pose_mobile/core/network/api_exception.dart';
 
 import '../../support/test_doubles.dart';
 
@@ -114,5 +115,82 @@ void main() {
     expect(request.contentType, startsWith('multipart/form-data; boundary='));
     expect(String.fromCharCodes(request.body), contains('kind'));
     expect(request.body, containsAllInOrder(<int>[1, 2, 3]));
+  });
+
+  test(
+    'uploads repeated image fields with a 90 second photo send timeout',
+    () async {
+      final List<RequestOptions> requests = <RequestOptions>[];
+      final Dio dio = Dio()
+        ..httpClientAdapter = FakeHttpAdapter((options) async {
+          requests.add(options);
+          return jsonResponse(<String, String>{'ok': 'yes'});
+        });
+      await ApiClient(dio, const AppConfig()).uploadFiles(
+        '/ai/chat/images',
+        fields: <String, String>{'mode': 'auto', 'store_transcript': 'true'},
+        fileField: 'images',
+        files: <ApiUploadFile>[
+          ApiUploadFile(
+            bytes: <int>[1],
+            filename: 'anh-1.jpg',
+            contentType: 'image/jpeg',
+          ),
+          ApiUploadFile(
+            bytes: <int>[2],
+            filename: 'anh-2.jpg',
+            contentType: 'image/jpeg',
+          ),
+        ],
+        receiveTimeout: const Duration(seconds: 90),
+      );
+
+      final RequestOptions request = requests.single;
+      expect(request.sendTimeout, const Duration(seconds: 90));
+      expect(request.receiveTimeout, const Duration(seconds: 90));
+      final FormData form = request.data as FormData;
+      expect(
+        form.fields.map((MapEntry<String, String> field) => field.key),
+        <String>['mode', 'store_transcript'],
+      );
+      expect(
+        form.files.map((MapEntry<String, MultipartFile> file) => file.key),
+        <String>['images', 'images'],
+      );
+      expect(
+        form.files.map(
+          (MapEntry<String, MultipartFile> file) => file.value.filename,
+        ),
+        <String>['anh-1.jpg', 'anh-2.jpg'],
+      );
+    },
+  );
+
+  test('maps a plain text 413 to the photo size notice', () async {
+    final Dio dio = Dio()
+      ..httpClientAdapter = FakeHttpAdapter(
+        (_) async => textResponse('proxy rejected', statusCode: 413),
+      );
+    await expectLater(
+      ApiClient(dio, const AppConfig()).uploadFiles(
+        '/ai/chat/images',
+        fields: <String, String>{'mode': 'auto'},
+        fileField: 'images',
+        files: <ApiUploadFile>[
+          ApiUploadFile(
+            bytes: <int>[1],
+            filename: 'anh-1.jpg',
+            contentType: 'image/jpeg',
+          ),
+        ],
+      ),
+      throwsA(
+        isA<ApiException>().having(
+          (ApiException error) => error.message,
+          'message',
+          'Ảnh quá lớn. Bạn thử gửi ít ảnh hơn.',
+        ),
+      ),
+    );
   });
 }

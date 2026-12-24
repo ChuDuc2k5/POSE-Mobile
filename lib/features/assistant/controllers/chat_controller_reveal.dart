@@ -10,6 +10,8 @@ extension ChatControllerReveal on ChatController {
     required Map<String, dynamic>? clarify,
     required List<ChatAction> actions,
     required Property? booking,
+    PhotoAnswer? photoAnswer,
+    String? photosOf,
   }) async {
     if (instantResponses || text.length < 2) {
       _updateAssistant(
@@ -21,6 +23,8 @@ extension ChatControllerReveal on ChatController {
         choices: _choices(clarify),
         actions: actions,
         booking: booking,
+        photoAnswer: photoAnswer,
+        photosOf: photosOf,
       );
       return;
     }
@@ -34,6 +38,8 @@ extension ChatControllerReveal on ChatController {
         status: ChatStatus.streaming,
         sources: sources,
         related: related,
+        photoAnswer: photoAnswer,
+        photosOf: photosOf,
       );
       await _delay(const Duration(milliseconds: 75));
     }
@@ -46,6 +52,8 @@ extension ChatControllerReveal on ChatController {
       clarify: clarify,
       actions: actions,
       booking: booking,
+      photoAnswer: photoAnswer,
+      photosOf: photosOf,
     );
   }
 

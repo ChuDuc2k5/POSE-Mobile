@@ -2,8 +2,13 @@ part of 'chat_controller.dart';
 
 extension ChatControllerLifecycle on ChatController {
   Future<void> _stopRequest() async {
-    if (!_busy && _cancelToken == null) return;
+    final bool requestRunning = _busy || _cancelToken != null;
+    if (!requestRunning && !_preparingPhotos) {
+      _photoPreparationGeneration++;
+      return;
+    }
     _generation++;
+    _photoPreparationGeneration++;
     _cancelToken?.cancel();
     _cancelToken = null;
     _wakeTimer?.cancel();
@@ -16,14 +21,22 @@ extension ChatControllerLifecycle on ChatController {
     _revealCompleter = null;
     _busy = false;
     _waking = false;
-    final ChatMessage? current = _assistantInProgress();
-    if (current != null) {
+    _readingPhotos = 0;
+    _preparingPhotos = false;
+    _lastPhotoRequest = null;
+    _lastConfirmRequest = null;
+    final ChatMessage? current = requestRunning ? _assistantInProgress() : null;
+    if (current != null &&
+        (current.status == ChatStatus.sending ||
+            current.status == ChatStatus.streaming)) {
       _updateAssistant(current.id, status: ChatStatus.stopped);
     }
+    _notify();
   }
 
   void _resetConversation({Property? about}) {
     _generation++;
+    _photoPreparationGeneration++;
     _messages = const <ChatMessage>[];
     _sessionId = null;
     _property = about;
@@ -36,6 +49,14 @@ extension ChatControllerLifecycle on ChatController {
     _handoffKey = null;
     _historyRefreshed = false;
     _opening = false;
+    _photos = const <ChatPhoto>[];
+    _preparingPhotos = false;
+    _photoNotice = null;
+    _badPhoto = null;
+    _restoredText = null;
+    _readingPhotos = 0;
+    _lastPhotoRequest = null;
+    _lastConfirmRequest = null;
   }
 
   void _replaceFailedBubble() {
@@ -45,6 +66,8 @@ extension ChatControllerLifecycle on ChatController {
     _error = null;
     _offline = false;
     _lastFailedText = null;
+    _lastPhotoRequest = null;
+    _lastConfirmRequest = null;
   }
 
   Future<void> _openSession(String id) async {
