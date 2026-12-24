@@ -1,5 +1,4 @@
 import 'package:go_router/go_router.dart';
-import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 import 'package:provider/single_child_widget.dart';
@@ -25,6 +24,10 @@ import '../features/auth/views/splash_view.dart';
 import '../features/auth/views/verify_email_view.dart';
 import '../features/auth/views/welcome_view.dart';
 import '../features/account/views/account_view.dart';
+import '../features/appointment/views/appointment_detail_view.dart';
+import '../features/appointment/views/my_appointments_view.dart';
+import '../features/messages/views/conversation_view.dart';
+import '../features/messages/views/messages_view.dart';
 import '../features/account/views/profile_edit_view.dart';
 import '../features/account/views/change_password_view.dart';
 import '../features/account/views/phone_verify_view.dart';
@@ -43,7 +46,6 @@ import '../features/property/views/property_detail_view.dart';
 import '../features/search/views/results_view.dart';
 import '../features/search/views/search_view.dart';
 import '../features/shell/views/user_shell.dart';
-import '../features/shell/views/coming_soon_view.dart';
 import 'dependencies.dart';
 
 String? sessionRedirect(SessionController session, String location) {
@@ -82,7 +84,9 @@ String? sessionRedirect(SessionController session, String location) {
             location.startsWith('${AppRoutePaths.userHome}/') ||
             location == '/search' ||
             location == '/results' ||
-            location.startsWith('/properties'))) {
+            location.startsWith('/properties') ||
+            location.startsWith(AppRoutePaths.conversations) ||
+            location.startsWith(AppRoutePaths.appointments))) {
       return AppRoutePaths.salesHome;
     }
     if (session.role == UserRole.user && location == AppRoutePaths.salesHome) {
@@ -253,6 +257,26 @@ GoRouter createRouter(AppDependencies dependencies) {
         path: AppRoutePaths.assistantVoice,
         pageBuilder: (c, s) => _motionPage(c, s, const VoiceView()),
       ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: '${AppRoutePaths.conversations}/:id',
+        pageBuilder: (c, s) =>
+            _motionPage(c, s, ConversationView(id: s.pathParameters['id']!)),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.appointments,
+        pageBuilder: (c, s) => _motionPage(c, s, const MyAppointmentsView()),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: '${AppRoutePaths.appointments}/:id',
+        pageBuilder: (c, s) => _motionPage(
+          c,
+          s,
+          AppointmentDetailView(id: s.pathParameters['id']!),
+        ),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             UserShell(navigationShell: navigationShell),
@@ -289,10 +313,7 @@ GoRouter createRouter(AppDependencies dependencies) {
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutePaths.messages,
-                builder: (_, _) => const ComingSoonView(
-                  icon: LucideIcons.messageCircle,
-                  title: 'Tin nhắn',
-                ),
+                builder: (_, _) => const MessagesView(),
               ),
             ],
           ),

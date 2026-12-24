@@ -12,13 +12,21 @@ void openNotificationTarget(GoRouter router, NotificationTarget target) {
   }
   if (screen == 'conversation' || screen == 'message') {
     router.go(AppRoutePaths.messages);
+    if (_isUuid(target.id)) {
+      router.push('${AppRoutePaths.conversations}/${target.id}');
+    }
+    return;
+  }
+  if (screen == 'appointment' && notificationTargetHasDetailRoute(target)) {
+    router.push('${AppRoutePaths.appointments}/${target.id}');
     return;
   }
   router.go(AppRoutePaths.notifications);
 }
 
 bool notificationTargetHasDetailRoute(NotificationTarget target) {
-  return target.screen.toLowerCase() == 'property' && _isUuid(target.id);
+  const Set<String> screens = <String>{'property', 'appointment'};
+  return screens.contains(target.screen.toLowerCase()) && _isUuid(target.id);
 }
 
 bool _isUuid(String value) {

@@ -29,6 +29,14 @@ void goToAssistant(BuildContext context) {
   context.go('/user/assistant');
 }
 
+void openConversation(BuildContext context, String id) {
+  context.push('/conversations/$id');
+}
+
+void openAppointment(BuildContext context, String id) {
+  context.push('/appointments/$id');
+}
+
 void goToMessages(BuildContext context) {
   context.go('/user/messages');
 }

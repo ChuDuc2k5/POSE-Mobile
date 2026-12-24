@@ -24,4 +24,6 @@ abstract final class AppRoutePaths {
   static const String terms = '/account/terms';
   static const String about = '/account/about';
   static const String assistantVoice = '/assistant/voice';
+  static const String conversations = '/conversations';
+  static const String appointments = '/appointments';
 }

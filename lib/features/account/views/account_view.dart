@@ -96,6 +96,11 @@ class _AccountViewState extends State<AccountView> {
                     index: 2,
                     child: _section('HOẠT ĐỘNG', <Widget>[
                       AccountMenuRow(
+                        icon: LucideIcons.calendarDays,
+                        title: 'Lịch hẹn của tôi',
+                        onPressed: () => context.push('/appointments'),
+                      ),
+                      AccountMenuRow(
                         icon: LucideIcons.history,
                         title: 'Lịch sử trò chuyện AI',
                         onPressed: () => goToAssistant(context),

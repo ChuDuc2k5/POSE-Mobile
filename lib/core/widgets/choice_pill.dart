@@ -12,12 +12,16 @@ class ChoicePill extends StatefulWidget {
     this.enabled = true,
     this.onPressed,
     this.icon,
+    this.plain = false,
   });
   final String label;
   final bool selected;
   final bool enabled;
   final VoidCallback? onPressed;
   final Widget? icon;
+
+  /// No fill or outline while unselected, for pills that share one track.
+  final bool plain;
 
   @override
   State<ChoicePill> createState() => _ChoicePillState();
@@ -66,12 +70,16 @@ class _ChoicePillState extends State<ChoicePill> {
             decoration: BoxDecoration(
               color: widget.selected || _pressed
                   ? AppColors.ink
-                  : (hovered ? AppColors.stone : AppColors.surface),
+                  : (hovered
+                        ? AppColors.stone
+                        : (widget.plain
+                              ? Colors.transparent
+                              : AppColors.surface)),
               borderRadius: BorderRadius.circular(22),
               border: Border.all(
                 color: widget.selected || hovered || _pressed
                     ? AppColors.ink
-                    : AppColors.line,
+                    : (widget.plain ? Colors.transparent : AppColors.line),
                 width: hovered ? 1.5 : 1,
               ),
             ),

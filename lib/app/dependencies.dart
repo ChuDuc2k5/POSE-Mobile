@@ -27,6 +27,9 @@ import '../features/push/controllers/push_controller.dart';
 import '../features/push/services/push_device_service.dart';
 import '../features/push/services/push_messaging.dart';
 import '../features/push/services/push_settings_launcher.dart';
+import '../features/messages/controllers/conversations_controller.dart';
+import '../features/messages/services/messages_service.dart';
+import '../features/messages/services/messages_realtime.dart';
 
 class AppDependencies {
   factory AppDependencies({
@@ -51,6 +54,8 @@ class AppDependencies {
     PushDeviceService? pushDevices,
     PushController? push,
     PushSettingsLauncher? pushSettingsLauncher,
+    MessagesRealtime? messagesRealtime,
+    ConversationsController? conversations,
   }) {
     final SecureStore resolvedStore =
         store ?? FlutterSecureStore(const FlutterSecureStorage());
@@ -67,6 +72,12 @@ class AppDependencies {
         profile ?? ProfileController(resolvedAccount, sessions);
     final NotificationsController resolvedNotifications =
         notifications ?? NotificationsController(NotificationsService(api));
+    final MessagesService resolvedMessages = MessagesService(api);
+    final ConversationsController resolvedConversations =
+        conversations ?? ConversationsController(resolvedMessages);
+    final MessagesRealtimeOwner resolvedMessagesOwner = MessagesRealtimeOwner(
+      messagesRealtime ?? SocketMessagesRealtime(config.realtimeUrl, sessions),
+    );
     final PushController resolvedPush =
         push ??
         PushController(
@@ -124,6 +135,9 @@ class AppDependencies {
       push: resolvedPush,
       pushSettingsLauncher:
           pushSettingsLauncher ?? const AndroidPushSettingsLauncher(),
+      messages: resolvedMessages,
+      conversations: resolvedConversations,
+      messagesOwner: resolvedMessagesOwner,
     );
   }
 
@@ -149,6 +163,9 @@ class AppDependencies {
     required this.pushDevices,
     required this.push,
     required this.pushSettingsLauncher,
+    required this.messages,
+    required this.conversations,
+    required this.messagesOwner,
   });
 
   final AppConfig config;
@@ -172,6 +189,9 @@ class AppDependencies {
   final PushDeviceService pushDevices;
   final PushController push;
   final PushSettingsLauncher pushSettingsLauncher;
+  final MessagesService messages;
+  final ConversationsController conversations;
+  final MessagesRealtimeOwner messagesOwner;
 
   factory AppDependencies.create() {
     const AppConfig config = AppConfig();

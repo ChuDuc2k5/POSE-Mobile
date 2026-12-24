@@ -26,6 +26,8 @@ import 'package:url_launcher_platform_interface/url_launcher_platform_interface.
 
 import 'test_doubles.dart' as existing;
 
+import 'package:pose_mobile/features/messages/services/messages_realtime.dart';
+
 typedef HarnessRequestHandler = Future<ResponseBody> Function(
   RequestOptions options,
 );
@@ -199,6 +201,7 @@ class AppHarness {
     RecordingWebAuthenticator? webAuthenticator,
     RecordingInboxLauncher? inboxLauncher,
     PushMessaging? pushMessaging,
+    MessagesRealtime? messagesRealtime,
   }) : clockValue = (now ?? DateTime.utc(2026, 12, 22)).toUtc(),
        googleProvider = googleProvider ?? RecordingGoogleProvider(),
        webAuthenticator = webAuthenticator ?? RecordingWebAuthenticator(),
@@ -219,6 +222,7 @@ class AppHarness {
     );
     dependencies = AppDependencies(
       pushMessaging: pushMessaging,
+      messagesRealtime: messagesRealtime ?? OfflineMessagesRealtime(),
       config: config,
       api: client,
       auth: auth,

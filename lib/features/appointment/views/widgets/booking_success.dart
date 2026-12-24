@@ -1,9 +1,11 @@
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
 import '../../../../core/widgets/primary_button.dart';
+import '../../../../core/widgets/link_button.dart';
 import '../../models/appointment_slot.dart';
 
 class BookingSuccess extends StatelessWidget {
@@ -22,7 +24,7 @@ class BookingSuccess extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
+    return SingleChildScrollView(
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 32),
         child: Column(
@@ -63,6 +65,15 @@ class BookingSuccess extends StatelessWidget {
             ),
             const SizedBox(height: 28),
             PrimaryButton(label: 'Xong', onPressed: onDone),
+            const SizedBox(height: 8),
+            LinkButton(
+              onPressed: () {
+                final GoRouter router = GoRouter.of(context);
+                Navigator.of(context).pop();
+                router.push('/appointments');
+              },
+              child: const Text('Xem lịch hẹn của tôi'),
+            ),
           ],
         ),
       ),

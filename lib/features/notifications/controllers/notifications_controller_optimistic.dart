@@ -140,6 +140,8 @@ extension NotificationsControllerOptimistic on NotificationsController {
   }
 
   void clear() {
+    _messageBadgeOwned = false;
+    _messageBadgeGeneration++;
     ++_accountGeneration;
     ++_requestGeneration;
     _refreshFuture = null;

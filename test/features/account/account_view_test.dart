@@ -16,6 +16,7 @@ import 'package:pose_mobile/features/account/views/terms_view.dart';
 import 'package:pose_mobile/features/account/views/widgets/profile_card.dart';
 import 'package:pose_mobile/features/assistant/views/assistant_view.dart';
 import 'package:pose_mobile/features/auth/models/role.dart';
+import 'package:pose_mobile/features/appointment/views/my_appointments_view.dart';
 
 import '../../support/app_harness.dart';
 
@@ -105,6 +106,26 @@ void main() {
     expect(find.byType(ChangePasswordView), findsOneWidget);
   });
 
+  testWidgets('user appointment row opens the list', (
+    WidgetTester tester,
+  ) async {
+    final AppHarness harness = await _openAccount(tester);
+    expect(
+      tester.getTopLeft(find.text('Lịch hẹn của tôi')).dy,
+      lessThan(tester.getTopLeft(find.text('Lịch sử trò chuyện AI')).dy),
+    );
+    await _tapRow(tester, 'Lịch hẹn của tôi');
+    expect(find.byType(MyAppointmentsView), findsOneWidget);
+    expect(
+      harness.adapter.requests.any(
+        (request) =>
+            request.path == '/customer/appointments' &&
+            request.queryParameters['scope'] == 'upcoming',
+      ),
+      isTrue,
+    );
+  });
+
   testWidgets('user opens phone destination', (WidgetTester tester) async {
     await _openAccount(tester);
     await _tapRow(tester, 'Số điện thoại');
@@ -164,6 +185,7 @@ void main() {
   ) async {
     await _openAccount(tester, role: UserRole.sales);
     expect(find.text('Lịch sử trò chuyện AI'), findsNothing);
+    expect(find.text('Lịch hẹn của tôi'), findsNothing);
     expect(find.text('Nhân viên Sales'), findsOneWidget);
     await _tapRow(tester, 'Đổi mật khẩu');
     expect(find.byType(ChangePasswordView), findsOneWidget);

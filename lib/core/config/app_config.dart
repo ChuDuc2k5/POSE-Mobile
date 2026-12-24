@@ -2,6 +2,7 @@ class AppConfig {
   const AppConfig({
     this.apiBaseUrlOverride,
     this.webBaseUrlOverride,
+    this.realtimeUrlOverride,
     this.googleServerClientIdOverride,
     this.firebaseApiKeyOverride,
     this.firebaseAppIdOverride,
@@ -11,6 +12,7 @@ class AppConfig {
 
   final String? apiBaseUrlOverride;
   final String? webBaseUrlOverride;
+  final String? realtimeUrlOverride;
   final String? googleServerClientIdOverride;
   final String? firebaseApiKeyOverride;
   final String? firebaseAppIdOverride;
@@ -31,6 +33,20 @@ class AppConfig {
           'WEB_BASE_URL',
           defaultValue: 'https://terava.vercel.app',
         );
+  }
+
+  /// Where instant messages connect. The website's address only forwards plain
+  /// requests, so the hosted app talks to the server's own address.
+  String get realtimeUrl {
+    final String configured =
+        realtimeUrlOverride ??
+        const String.fromEnvironment('REALTIME_URL', defaultValue: '');
+    if (configured.isNotEmpty) return configured;
+    final Uri api = Uri.parse(apiBaseUrl);
+    if (api.host == 'terava.vercel.app') {
+      return 'https://pose-api-bqen.onrender.com';
+    }
+    return api.origin;
   }
 
   String get googleServerClientId {

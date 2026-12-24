@@ -44,11 +44,22 @@ class NotificationsController extends ChangeNotifier {
   int _serverUnreadCount = 0;
   int _unreadCount = 0;
   int _unreadMessages = 0;
+  int _messageBadgeGeneration = 0;
+  bool _messageBadgeOwned = false;
   int? _markAllPreviousCount;
   NotificationsStatus _status = NotificationsStatus.idle;
 
   int get unreadCount => _unreadCount;
   int get unreadMessages => _unreadMessages;
+  void setUnreadMessages(int value) {
+    _messageBadgeGeneration++;
+    _messageBadgeOwned = true;
+    final int next = value.clamp(0, 1 << 30).toInt();
+    if (_unreadMessages == next) return;
+    _unreadMessages = next;
+    _safeNotify();
+  }
+
   List<NotificationItem> get items =>
       UnmodifiableListView<NotificationItem>(_items);
   NotificationKind? get kind => _kind;
@@ -119,9 +130,12 @@ class NotificationsController extends ChangeNotifier {
   }
 
   Future<void> _loadMessageBadge(int generation) async {
+    final int badgeGeneration = _messageBadgeGeneration;
     try {
       final int count = await service.unreadMessageCount();
-      if (_isCurrentRequest(generation)) {
+      if (!_messageBadgeOwned &&
+          _isCurrentRequest(generation) &&
+          badgeGeneration == _messageBadgeGeneration) {
         _unreadMessages = _clampCount(count);
         _safeNotify();
       }

@@ -1,6 +1,8 @@
 import '../../../core/network/api_client.dart';
+import '../../../core/network/api_exception.dart';
 import '../../../core/network/wake_up_retry.dart';
 import '../models/appointment_slot.dart';
+import '../models/my_appointment.dart';
 
 class AppointmentService {
   AppointmentService(this.client);
@@ -37,6 +39,50 @@ class AppointmentService {
     );
     final Object? name = response['sales_name'];
     return name is String && name.trim().isNotEmpty ? name.trim() : null;
+  }
+
+  /// One page of the customer's viewings; `past` lists those already started.
+  Future<MyAppointmentPage> mine({
+    bool past = false,
+    int page = 1,
+    void Function()? onWaking,
+  }) async {
+    final Map<String, dynamic> response = await withWakeUp(
+      () => client.get(
+        '/customer/appointments',
+        query: <String, String>{
+          'scope': past ? 'past' : 'upcoming',
+          'page': '$page',
+        },
+      ),
+      onWaking: onWaking,
+    );
+    return MyAppointmentPage.fromJson(response);
+  }
+
+  Future<MyAppointment> detail(String id, {void Function()? onWaking}) async {
+    final Map<String, dynamic> response = await withWakeUp(
+      () => client.get('/customer/appointments/$id'),
+      onWaking: onWaking,
+    );
+    final Object? item = response['item'];
+    final MyAppointment? result = item is Map
+        ? MyAppointment.fromJson(Map<String, dynamic>.from(item))
+        : null;
+    if (result == null) {
+      throw const ApiException(
+        kind: ApiFailureKind.malformed,
+        message: 'Không đọc được lịch hẹn. Vui lòng thử lại.',
+      );
+    }
+    return result;
+  }
+
+  Future<void> cancel(String id, {String reason = ''}) async {
+    await client.post(
+      '/customer/appointments/$id/cancel',
+      body: <String, dynamic>{'reason': reason},
+    );
   }
 
   static String _dateQuery(DateTime date) {
