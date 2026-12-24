@@ -14,6 +14,13 @@ import '../features/assistant/controllers/history_controller.dart';
 import '../features/assistant/services/assistant_service.dart';
 import '../features/account/controllers/profile_controller.dart';
 import '../features/account/services/account_service.dart';
+import '../features/notifications/controllers/notifications_controller.dart';
+import '../features/push/controllers/push_controller.dart';
+import '../features/push/services/push_messaging.dart';
+import '../features/push/services/push_settings_launcher.dart';
+import '../features/push/views/in_app_banner.dart';
+import '../features/push/views/push_permission_prompt.dart';
+import '../features/notifications/views/notification_navigation.dart';
 import 'dependencies.dart';
 import 'router.dart';
 
@@ -35,6 +42,12 @@ class _TeravaAppState extends State<TeravaApp> {
     super.initState();
     _userId = widget.dependencies.sessions.session?.user.id;
     widget.dependencies.sessions.addListener(_sessionChanged);
+    widget.dependencies.sessions.beforeSignOut =
+        widget.dependencies.push.beforeSignOut;
+    widget.dependencies.push.setTargetOpener((target) async {
+      openNotificationTarget(router, target);
+    });
+    widget.dependencies.push.start();
   }
 
   void _sessionChanged() {
@@ -44,6 +57,7 @@ class _TeravaAppState extends State<TeravaApp> {
       widget.dependencies.chat.clear();
       widget.dependencies.history.clear();
       widget.dependencies.profile.clear();
+      widget.dependencies.notifications.clear();
     }
     _userId = nextId;
   }
@@ -80,6 +94,16 @@ class _TeravaAppState extends State<TeravaApp> {
         ChangeNotifierProvider<ProfileController>.value(
           value: widget.dependencies.profile,
         ),
+        ChangeNotifierProvider<NotificationsController>.value(
+          value: widget.dependencies.notifications,
+        ),
+        ChangeNotifierProvider<PushController>.value(
+          value: widget.dependencies.push,
+        ),
+        Provider<PushMessaging>.value(value: widget.dependencies.pushMessaging),
+        Provider<PushSettingsLauncher>.value(
+          value: widget.dependencies.pushSettingsLauncher,
+        ),
       ],
       child: MaterialApp.router(
         title: 'TERAVA',
@@ -87,13 +111,21 @@ class _TeravaAppState extends State<TeravaApp> {
         routerConfig: router,
         debugShowCheckedModeBanner: false,
         builder: (BuildContext context, Widget? child) {
+          final Widget surface = InAppBanner(
+            controller: widget.dependencies.push,
+            child: child ?? const SizedBox.shrink(),
+          );
           return AnnotatedRegion<SystemUiOverlayStyle>(
             value: const SystemUiOverlayStyle(
               statusBarColor: Colors.transparent,
               statusBarBrightness: Brightness.light,
               statusBarIconBrightness: Brightness.dark,
             ),
-            child: child ?? const SizedBox.shrink(),
+            child: PushPermissionPrompt(
+              controller: widget.dependencies.push,
+              router: router,
+              child: surface,
+            ),
           );
         },
       ),

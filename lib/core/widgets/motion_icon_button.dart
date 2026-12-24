@@ -15,6 +15,7 @@ class MotionIconButton extends StatefulWidget {
     this.filled = false,
     this.color,
     this.background,
+    this.showTooltip = true,
   });
 
   final IconData icon;
@@ -24,6 +25,7 @@ class MotionIconButton extends StatefulWidget {
   final bool filled;
   final Color? color;
   final Color? background;
+  final bool showTooltip;
 
   @override
   State<MotionIconButton> createState() => _MotionIconButtonState();
@@ -78,7 +80,7 @@ class _MotionIconButtonState extends State<MotionIconButton> {
             ),
             child: ExcludeSemantics(
               child: IconButton(
-                tooltip: widget.label,
+                tooltip: widget.showTooltip ? widget.label : null,
                 onPressed: enabled
                     ? () {
                         HapticFeedback.lightImpact();

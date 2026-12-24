@@ -28,6 +28,9 @@ flutter run --dart-define=API_BASE_URL=http://10.0.2.2:3001/api
 Các dart-defines:
 
 - `API_BASE_URL`: URL API, mặc định `https://terava.vercel.app/api`.
+- `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_SENDER_ID`, `FIREBASE_PROJECT_ID`:
+  cấu hình app Android trong Firebase (Project settings > Your apps). Thiếu một giá trị thì
+  app vẫn chạy và vẫn có mục Thông báo, chỉ không nhận thông báo đẩy.
 - `WEB_BASE_URL`: URL web dùng cho điều khoản, hỗ trợ và tài khoản quản trị, mặc định `https://terava.vercel.app`.
 - `GOOGLE_SERVER_CLIENT_ID`: OAuth server client ID của Google.
 

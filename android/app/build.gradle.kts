@@ -45,3 +45,10 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // TeravaMessagingService extends a Firebase class. Keep the version equal to
+    // FirebaseSDKVersion of the firebase_core plugin.
+    implementation(platform("com.google.firebase:firebase-bom:35.3.0"))
+    implementation("com.google.firebase:firebase-messaging")
+}

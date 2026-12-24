@@ -1,12 +1,21 @@
-import 'package:flutter/foundation.dart';
+import 'dart:async';
 
+import 'package:flutter/widgets.dart';
+
+import '../../push/services/push_messaging.dart';
+import '../../push/services/push_settings_launcher.dart';
 import '../controllers/profile_controller.dart';
 import '../models/profile.dart';
 
-class NotificationSettingsController extends ChangeNotifier {
-  NotificationSettingsController(this._profile);
+class NotificationSettingsController extends ChangeNotifier
+    with WidgetsBindingObserver {
+  NotificationSettingsController(this._profile, {this.push, this.launcher}) {
+    if (push != null) WidgetsBinding.instance.addObserver(this);
+  }
 
   final ProfileController _profile;
+  final PushMessaging? push;
+  final PushSettingsLauncher? launcher;
   bool _loading = false;
   bool _saving = false;
   String? _error;
@@ -19,14 +28,21 @@ class NotificationSettingsController extends ChangeNotifier {
   String? get message => _message;
   ProfileController get profile => _profile;
   bool get enabled => _profile.profile?.notificationsEnabled ?? true;
+  bool get notificationsBlocked =>
+      push?.available == true && _permission == PushPermissionState.denied;
+  PushPermissionState _permission = PushPermissionState.unavailable;
 
   Future<void> load({bool force = false}) async {
     if (_loading) return;
-    if (!force && _profile.profile != null) return;
+    if (!force && _profile.profile != null) {
+      await recheckPermission();
+      return;
+    }
     _loading = true;
     _error = null;
     _notify();
     await _profile.load(force: force);
+    await recheckPermission();
     if (!_disposed) {
       _loading = false;
       _error = _profile.profile == null
@@ -63,6 +79,31 @@ class NotificationSettingsController extends ChangeNotifier {
     _notify();
   }
 
+  Future<void> recheckPermission() async {
+    final PushMessaging? currentPush = push;
+    if (currentPush == null) return;
+    try {
+      await currentPush.initialize();
+      if (currentPush.available) {
+        _permission = await currentPush.permissionState();
+      }
+    } catch (_) {
+      _permission = PushPermissionState.unavailable;
+    }
+    _notify();
+  }
+
+  Future<void> openSystemSettings() async {
+    try {
+      await launcher?.open();
+    } catch (_) {}
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) unawaited(recheckPermission());
+  }
+
   String? takeMessage() {
     final String? value = _message;
     _message = null;
@@ -76,6 +117,7 @@ class NotificationSettingsController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    if (push != null) WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
 }

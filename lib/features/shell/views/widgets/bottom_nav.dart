@@ -71,6 +71,7 @@ class BottomNav extends StatelessWidget {
         icon: icon,
         label: label,
         onSelected: onSelected,
+        badge: badges[itemIndex],
       ),
     );
   }
@@ -140,7 +141,7 @@ class _NavItemState extends State<_NavItem> {
     return Semantics(
       button: true,
       selected: widget.active,
-      label: widget.label,
+      label: _semanticLabel,
       onTap: _activate,
       child: FocusableActionDetector(
         actions: _actions,
@@ -153,6 +154,12 @@ class _NavItemState extends State<_NavItem> {
         ),
       ),
     );
+  }
+
+  String get _semanticLabel {
+    final int? value = widget.badge;
+    if (value == null || value <= 0) return widget.label;
+    return '${widget.label}, ${value > 9 ? '9+' : value} chưa đọc';
   }
 
   Widget _gesture({required Widget child}) {
@@ -180,18 +187,25 @@ class _NavItemState extends State<_NavItem> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            AnimatedScale(
-              scale: _pressed && !reduced
-                  ? .92
-                  : (_hovered && !reduced ? 1.08 : 1),
-              duration: AppMotion.duration(context, AppMotion.press),
-              child: Icon(
-                widget.icon,
-                size: 20,
-                color: _hovered || widget.active
-                    ? AppColors.accent
-                    : AppColors.muted,
-              ),
+            Stack(
+              clipBehavior: Clip.none,
+              children: <Widget>[
+                AnimatedScale(
+                  scale: _pressed && !reduced
+                      ? .92
+                      : (_hovered && !reduced ? 1.08 : 1),
+                  duration: AppMotion.duration(context, AppMotion.press),
+                  child: Icon(
+                    widget.icon,
+                    size: 20,
+                    color: _hovered || widget.active
+                        ? AppColors.accent
+                        : AppColors.muted,
+                  ),
+                ),
+                if (widget.badge != null && widget.badge! > 0)
+                  Positioned(left: 14, top: -9, child: _badge(widget.badge!)),
+              ],
             ),
             const SizedBox(height: 3),
             Text(
@@ -273,7 +287,7 @@ class _NavItemState extends State<_NavItem> {
                   ),
                 ),
               ),
-              if (widget.badge != null)
+              if (widget.badge != null && widget.badge! > 0)
                 Positioned(right: 0, top: 3, child: _badge(widget.badge!)),
             ],
           ),

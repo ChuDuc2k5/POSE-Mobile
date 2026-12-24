@@ -10,6 +10,9 @@ import '../../../core/widgets/link_button.dart';
 import '../../../core/widgets/sub_page_bar.dart';
 import '../controllers/notification_settings_controller.dart';
 import '../controllers/profile_controller.dart';
+import '../../push/services/push_messaging.dart';
+import '../../push/services/push_settings_launcher.dart';
+import '../../push/views/widgets/push_settings_button.dart';
 import 'widgets/toggle_switch_row.dart';
 
 class NotificationSettingsView extends StatelessWidget {
@@ -17,8 +20,11 @@ class NotificationSettingsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ChangeNotifierProvider(
-    create: (_) =>
-        NotificationSettingsController(context.read<ProfileController>()),
+    create: (_) => NotificationSettingsController(
+      context.read<ProfileController>(),
+      push: context.read<PushMessaging?>(),
+      launcher: context.read<PushSettingsLauncher?>(),
+    ),
     child: const _Notifications(),
   );
 }
@@ -86,6 +92,14 @@ class _NotificationsState extends State<_Notifications> {
                   else if (c.error != null && c.profile.profile == null)
                     _NotificationError(message: c.error!, onRetry: c.retry)
                   else ...<Widget>[
+                    if (c.notificationsBlocked) ...<Widget>[
+                      Entrance(
+                        child: _NotificationsBlockedCard(
+                          onOpen: c.openSystemSettings,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     Entrance(
                       child: ToggleSwitchRow(
                         title: 'Nhận thông báo',
@@ -101,6 +115,61 @@ class _NotificationsState extends State<_Notifications> {
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NotificationsBlockedCard extends StatelessWidget {
+  const _NotificationsBlockedCard({required this.onOpen});
+
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: AppColors.accentSoft,
+        borderRadius: BorderRadius.circular(AppSpacing.radius),
+        border: Border.all(color: AppColors.accent.withValues(alpha: .25)),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            const Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                CircleAvatar(
+                  radius: 18,
+                  backgroundColor: AppColors.surface,
+                  foregroundColor: AppColors.accent,
+                  child: Icon(LucideIcons.bellOff, size: 18),
+                ),
+                SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: <Widget>[
+                      Text(
+                        'Điện thoại đang chặn thông báo của TERAVA',
+                        style: AppTextStyles.label,
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Bật lại trong Cài đặt của điện thoại để nhận lịch hẹn và tin nhắn.',
+                        style: AppTextStyles.body,
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            PushSettingsButton(onPressed: onOpen),
           ],
         ),
       ),
@@ -128,7 +197,7 @@ class _NotificationInfo extends StatelessWidget {
             const SizedBox(width: 12),
             const Expanded(
               child: Text(
-                'Bạn sẽ nhận: xác nhận / đổi / huỷ lịch hẹn, nhắc trước 2 giờ, phản hồi tư vấn, tin nhắn mới.',
+                'Bạn sẽ nhận: xác nhận / đổi / huỷ lịch hẹn, nhắc trước 2 giờ, phản hồi tư vấn, tin nhắn mới, bất động sản phù hợp.',
                 style: AppTextStyles.body,
               ),
             ),

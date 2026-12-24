@@ -37,6 +37,7 @@ import '../features/assistant/views/assistant_view.dart';
 import '../features/assistant/views/voice_view.dart';
 import '../features/home/views/home_view.dart';
 import '../features/home/views/user_home_view.dart';
+import '../features/notifications/views/notifications_view.dart';
 import '../features/property/models/property_filters.dart';
 import '../features/property/views/property_detail_view.dart';
 import '../features/search/views/results_view.dart';
@@ -272,10 +273,7 @@ GoRouter createRouter(AppDependencies dependencies) {
             routes: <RouteBase>[
               GoRoute(
                 path: AppRoutePaths.notifications,
-                builder: (_, _) => const ComingSoonView(
-                  icon: LucideIcons.bell,
-                  title: 'Thông báo',
-                ),
+                builder: (_, _) => const NotificationsView(),
               ),
             ],
           ),

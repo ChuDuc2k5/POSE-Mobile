@@ -20,6 +20,7 @@ import 'package:pose_mobile/features/auth/services/email_inbox_launcher.dart';
 import 'package:pose_mobile/features/auth/services/facebook_auth_service.dart';
 import 'package:pose_mobile/features/auth/services/google_auth_service.dart';
 import 'package:pose_mobile/features/auth/services/session_storage.dart';
+import 'package:pose_mobile/features/push/services/push_messaging.dart';
 import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
@@ -197,6 +198,7 @@ class AppHarness {
     RecordingGoogleProvider? googleProvider,
     RecordingWebAuthenticator? webAuthenticator,
     RecordingInboxLauncher? inboxLauncher,
+    PushMessaging? pushMessaging,
   }) : clockValue = (now ?? DateTime.utc(2026, 12, 22)).toUtc(),
        googleProvider = googleProvider ?? RecordingGoogleProvider(),
        webAuthenticator = webAuthenticator ?? RecordingWebAuthenticator(),
@@ -216,6 +218,7 @@ class AppHarness {
       googleSignOut: this.googleProvider.signOut,
     );
     dependencies = AppDependencies(
+      pushMessaging: pushMessaging,
       config: config,
       api: client,
       auth: auth,
@@ -263,6 +266,16 @@ class AppHarness {
 }
 
 Future<ResponseBody> _defaultHandler(RequestOptions options) async {
+  if (options.path == '/notifications') {
+    return jsonResponse(<String, dynamic>{
+      'items': <dynamic>[],
+      'nextCursor': null,
+      'unreadCount': 0,
+    });
+  }
+  if (options.path == '/conversations/unread-count') {
+    return jsonResponse(<String, dynamic>{'total': 0});
+  }
   if (options.path == '/mobile/catalog/home') {
     return jsonResponse(<String, dynamic>{
       'total': 0,

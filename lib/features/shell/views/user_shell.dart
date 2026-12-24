@@ -1,19 +1,72 @@
+import 'dart:async';
+
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
 import 'widgets/bottom_nav.dart';
 import '../../assistant/controllers/chat_controller.dart';
+import '../../notifications/controllers/notifications_controller.dart';
 import '../../../core/theme/app_motion.dart';
 
-class UserShell extends StatelessWidget {
+class UserShell extends StatefulWidget {
   const UserShell({super.key, required this.navigationShell});
 
   final StatefulNavigationShell navigationShell;
 
   @override
+  State<UserShell> createState() => _UserShellState();
+}
+
+class _UserShellState extends State<UserShell> with WidgetsBindingObserver {
+  DateTime? _lastCountLoad;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _loadCounts(force: true);
+    });
+  }
+
+  @override
+  void didUpdateWidget(covariant UserShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.navigationShell.currentIndex != 1 &&
+        widget.navigationShell.currentIndex == 1) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        _loadCounts(force: true);
+      });
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _loadCounts();
+  }
+
+  void _loadCounts({bool force = false}) {
+    if (!mounted) return;
+    final DateTime now = context.read<NotificationsController>().now;
+    if (!force &&
+        _lastCountLoad != null &&
+        now.difference(_lastCountLoad!) < const Duration(seconds: 30)) {
+      return;
+    }
+    _lastCountLoad = now;
+    unawaited(context.read<NotificationsController>().refresh());
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final int index = navigationShell.currentIndex;
+    final int index = widget.navigationShell.currentIndex;
     final bool hideNav =
         MediaQuery.viewInsetsOf(context).bottom > 0 ||
         (index == 2 && context.watch<ChatController>().messages.isNotEmpty);
@@ -21,12 +74,12 @@ class UserShell extends StatelessWidget {
       canPop: index == 0,
       onPopInvokedWithResult: (bool didPop, Object? result) {
         if (!didPop && index != 0) {
-          navigationShell.goBranch(0);
+          widget.navigationShell.goBranch(0);
         }
       },
       child: Scaffold(
         extendBody: true,
-        body: navigationShell,
+        body: widget.navigationShell,
         bottomNavigationBar: IgnorePointer(
           ignoring: hideNav,
           child: AnimatedSwitcher(
@@ -50,7 +103,13 @@ class UserShell extends StatelessWidget {
                 : BottomNav(
                     key: const ValueKey<String>('visible-nav'),
                     index: index,
-                    onSelected: (int value) => navigationShell.goBranch(
+                    badges: <int, int?>{
+                      1: context.watch<NotificationsController>().unreadCount,
+                      3: context
+                          .watch<NotificationsController>()
+                          .unreadMessages,
+                    },
+                    onSelected: (int value) => widget.navigationShell.goBranch(
                       value,
                       initialLocation: value == index,
                     ),

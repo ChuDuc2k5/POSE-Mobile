@@ -23,6 +23,7 @@ class SessionController extends ChangeNotifier implements TokenProvider {
   final AuthApiService api;
   final Future<void> Function() googleSignOut;
   final Clock clock;
+  Future<void> Function()? beforeSignOut;
   Session? _session;
   SessionStatus _status = SessionStatus.restoring;
   String? _reason;
@@ -135,6 +136,22 @@ class SessionController extends ChangeNotifier implements TokenProvider {
 
   Future<void> signOut() async {
     final Session? current = _session;
+    final int signOutGeneration = _generation;
+    if (current != null) {
+      final Future<void> Function()? callback = beforeSignOut;
+      if (callback != null) {
+        try {
+          await callback().timeout(const Duration(seconds: 3));
+        } catch (_) {}
+      }
+    }
+    if (current != null &&
+        (_session != current || _generation != signOutGeneration)) {
+      try {
+        await api.signOut(current.accessToken);
+      } catch (_) {}
+      return;
+    }
     _generation++;
     _session = null;
     _status = SessionStatus.signedOut;

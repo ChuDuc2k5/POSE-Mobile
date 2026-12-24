@@ -89,6 +89,40 @@ void main() {
     );
     semantics.dispose();
   });
+
+  testWidgets(
+    'notification and message badges show values, 9+, and hide zero',
+    (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            bottomNavigationBar: BottomNav(
+              index: 0,
+              badges: const <int, int?>{1: 3, 3: 12, 4: 0},
+              onSelected: _noop,
+            ),
+          ),
+        ),
+      );
+      expect(find.text('3'), findsOneWidget);
+      expect(find.text('9+'), findsOneWidget);
+      expect(find.text('0'), findsNothing);
+      expect(
+        tester.getSemantics(
+          find.byKey(const ValueKey<String>('bottom-nav-item-1')),
+        ),
+        isSemantics(label: 'Thông báo, 3 chưa đọc', hasTapAction: true),
+      );
+      expect(
+        tester.getSemantics(
+          find.byKey(const ValueKey<String>('bottom-nav-item-3')),
+        ),
+        isSemantics(label: 'Tin nhắn, 9+ chưa đọc', hasTapAction: true),
+      );
+      semantics.dispose();
+    },
+  );
 }
 
 void _noop(int _) {}

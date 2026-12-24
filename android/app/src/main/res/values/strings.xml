@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="terava_default_notification_channel">terava_updates</string>
+</resources>

@@ -79,6 +79,24 @@ void main() {
     await _settleChat(tester);
     expect(find.byKey(const ValueKey<String>('visible-nav')), findsOneWidget);
   });
+
+  testWidgets('opening notifications schedules one post-frame count refresh', (
+    WidgetTester tester,
+  ) async {
+    final AppHarness harness = AppHarness(initialSession: storedSession());
+    addTearDown(harness.dispose);
+    await harness.pump(tester);
+    final GoRouter router = GoRouter.of(tester.element(find.byType(UserShell)));
+    int notificationRequests() => harness.adapter.requests
+        .where((request) => request.path == '/notifications')
+        .length;
+    final int initial = notificationRequests();
+    router.go(AppRoutePaths.userHome);
+    await tester.pumpAndSettle();
+    router.go(AppRoutePaths.notifications);
+    await tester.pumpAndSettle();
+    expect(notificationRequests(), initial + 1);
+  });
 }
 
 class _TestChatController extends ChatController {

@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 
@@ -19,6 +21,12 @@ import '../features/assistant/controllers/history_controller.dart';
 import '../features/assistant/services/assistant_service.dart';
 import '../features/account/controllers/profile_controller.dart';
 import '../features/account/services/account_service.dart';
+import '../features/notifications/controllers/notifications_controller.dart';
+import '../features/notifications/services/notifications_service.dart';
+import '../features/push/controllers/push_controller.dart';
+import '../features/push/services/push_device_service.dart';
+import '../features/push/services/push_messaging.dart';
+import '../features/push/services/push_settings_launcher.dart';
 
 class AppDependencies {
   factory AppDependencies({
@@ -38,6 +46,11 @@ class AppDependencies {
     HistoryController? history,
     AccountService? account,
     ProfileController? profile,
+    NotificationsController? notifications,
+    PushMessaging? pushMessaging,
+    PushDeviceService? pushDevices,
+    PushController? push,
+    PushSettingsLauncher? pushSettingsLauncher,
   }) {
     final SecureStore resolvedStore =
         store ?? FlutterSecureStore(const FlutterSecureStorage());
@@ -46,6 +59,28 @@ class AppDependencies {
     final AssistantService resolvedAssistant =
         assistant ?? AssistantService(api);
     final AccountService resolvedAccount = account ?? AccountService(api);
+    final PushMessaging resolvedPushMessaging =
+        pushMessaging ?? FirebasePushMessaging(config);
+    final PushDeviceService resolvedPushDevices =
+        pushDevices ?? PushDeviceService(api);
+    final ProfileController resolvedProfile =
+        profile ?? ProfileController(resolvedAccount, sessions);
+    final NotificationsController resolvedNotifications =
+        notifications ?? NotificationsController(NotificationsService(api));
+    final PushController resolvedPush =
+        push ??
+        PushController(
+          session: sessions,
+          profile: resolvedProfile,
+          store: resolvedStore,
+          messaging: resolvedPushMessaging,
+          devices: resolvedPushDevices,
+          notifications: resolvedNotifications,
+          platform: defaultTargetPlatform == TargetPlatform.iOS
+              ? 'ios'
+              : 'android',
+        );
+    sessions.beforeSignOut = resolvedPush.beforeSignOut;
     final FavoritesController resolvedFavorites =
         favorites ?? FavoritesController(resolvedProperties);
     final HistoryController resolvedHistory =
@@ -82,7 +117,13 @@ class AppDependencies {
       chat: resolvedChat,
       history: resolvedHistory,
       account: resolvedAccount,
-      profile: profile ?? ProfileController(resolvedAccount, sessions),
+      profile: resolvedProfile,
+      notifications: resolvedNotifications,
+      pushMessaging: resolvedPushMessaging,
+      pushDevices: resolvedPushDevices,
+      push: resolvedPush,
+      pushSettingsLauncher:
+          pushSettingsLauncher ?? const AndroidPushSettingsLauncher(),
     );
   }
 
@@ -103,6 +144,11 @@ class AppDependencies {
     required this.history,
     required this.account,
     required this.profile,
+    required this.notifications,
+    required this.pushMessaging,
+    required this.pushDevices,
+    required this.push,
+    required this.pushSettingsLauncher,
   });
 
   final AppConfig config;
@@ -121,6 +167,11 @@ class AppDependencies {
   final HistoryController history;
   final AccountService account;
   final ProfileController profile;
+  final NotificationsController notifications;
+  final PushMessaging pushMessaging;
+  final PushDeviceService pushDevices;
+  final PushController push;
+  final PushSettingsLauncher pushSettingsLauncher;
 
   factory AppDependencies.create() {
     const AppConfig config = AppConfig();

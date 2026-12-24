@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pose_mobile/app/router.dart';
 import 'package:pose_mobile/features/auth/controllers/session_controller.dart';
+import 'package:pose_mobile/features/notifications/controllers/notifications_controller.dart';
 import 'package:pose_mobile/features/property/controllers/favorites_controller.dart';
 import 'package:pose_mobile/features/search/views/results_view.dart';
 import 'package:pose_mobile/features/property/services/property_service.dart';
@@ -64,6 +65,9 @@ void main() {
             providers: <SingleChildWidget>[
               ChangeNotifierProvider<SessionController>.value(
                 value: harness.sessions,
+              ),
+              ChangeNotifierProvider<NotificationsController>.value(
+                value: harness.dependencies.notifications,
               ),
               ChangeNotifierProvider<FavoritesController>.value(
                 value: harness.dependencies.favorites,
