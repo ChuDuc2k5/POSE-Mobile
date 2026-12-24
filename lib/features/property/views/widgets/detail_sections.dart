@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_text_styles.dart';
+import '../../../../core/widgets/link_button.dart';
 import '../../../../core/widgets/secondary_button.dart';
 import '../../models/property.dart';
 import '../../models/property_detail.dart';
@@ -20,6 +21,7 @@ class DetailSheet extends StatelessWidget {
     required this.onMapTap,
     required this.onDocumentTap,
     required this.onSimilarTap,
+    required this.onReport,
   });
 
   final PropertyDetail detail;
@@ -30,6 +32,7 @@ class DetailSheet extends StatelessWidget {
   final VoidCallback onMapTap;
   final Future<void> Function(PropertyMedia document) onDocumentTap;
   final ValueChanged<Property> onSimilarTap;
+  final VoidCallback onReport;
 
   @override
   Widget build(BuildContext context) {
@@ -59,6 +62,11 @@ class DetailSheet extends StatelessWidget {
           Text(
             'Thông tin tổng hợp từ nội dung tin đăng, vui lòng xác nhận lại với chuyên viên.',
             style: AppTextStyles.caption.copyWith(color: AppColors.muted),
+          ),
+          LinkButton(
+            onPressed: onReport,
+            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+            child: const Text('Báo tin sai hoặc đã bán'),
           ),
           if (property.description.trim().isNotEmpty) ...<Widget>[
             const SizedBox(height: 28),

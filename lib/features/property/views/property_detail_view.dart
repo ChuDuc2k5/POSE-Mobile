@@ -20,6 +20,7 @@ import '../models/property_filters.dart';
 import '../models/property_format.dart';
 import '../services/property_service.dart';
 import 'gallery_view.dart';
+import 'report_sheet.dart';
 import 'widgets/detail_bottom_bar.dart';
 import 'widgets/detail_sections.dart';
 import 'widgets/detail_skeleton.dart';
@@ -259,6 +260,7 @@ class _PropertyDetailBodyState extends State<_PropertyDetailBody> {
                           _openDocument(context, document),
                       onSimilarTap: (Property property) =>
                           openProperty(context, property.id),
+                      onReport: () => _report(context, detail.item.id),
                     ),
                   ),
                 ),
@@ -485,6 +487,22 @@ class _PropertyDetailBodyState extends State<_PropertyDetailBody> {
           const SnackBar(content: Text('Không thể chia sẻ lúc này.')),
         );
       }
+    }
+  }
+
+  Future<void> _report(BuildContext context, String id) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final bool sent = await showReportSheet(
+      context,
+      id,
+      context.read<PropertyService>(),
+    );
+    if (sent && mounted) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Cảm ơn bạn. TERAVA sẽ kiểm tra lại tin này.'),
+        ),
+      );
     }
   }
 

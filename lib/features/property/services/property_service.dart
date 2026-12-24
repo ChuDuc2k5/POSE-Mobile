@@ -6,6 +6,7 @@ import '../models/home_feed.dart';
 import '../models/property.dart';
 import '../models/property_detail.dart';
 import '../models/property_filters.dart';
+import '../models/report_reason.dart';
 import '../models/property_page.dart';
 import '../models/search_suggestions.dart';
 
@@ -90,6 +91,14 @@ class PropertyService {
     } catch (_) {
       // Analytics cannot prevent a detail page from opening.
     }
+  }
+
+  /// Tells the staff that a listing is wrong or no longer available.
+  Future<void> report(String id, ReportReason reason, String note) async {
+    await client.post(
+      '/customer/properties/$id/report',
+      body: <String, dynamic>{'reason': reason.code, 'note': note},
+    );
   }
 
   Future<Set<String>> favouriteIds(Iterable<String> ids) async {
