@@ -31,6 +31,8 @@ Các dart-defines:
 - `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_SENDER_ID`, `FIREBASE_PROJECT_ID`:
   cấu hình app Android trong Firebase (Project settings > Your apps). Thiếu một giá trị thì
   app vẫn chạy và vẫn có mục Thông báo, chỉ không nhận thông báo đẩy.
+  Có thể đặt chúng trong `dart_defines.json` ở thư mục gốc (không đưa lên git) rồi chạy
+  `flutter run --dart-define-from-file=dart_defines.json`.
 - `WEB_BASE_URL`: URL web dùng cho điều khoản, hỗ trợ và tài khoản quản trị, mặc định `https://terava.vercel.app`.
 - `GOOGLE_SERVER_CLIENT_ID`: OAuth server client ID của Google.
 
