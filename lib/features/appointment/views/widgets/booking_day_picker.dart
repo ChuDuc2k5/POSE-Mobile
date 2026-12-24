@@ -9,17 +9,23 @@ class BookingDayPicker extends StatelessWidget {
     required this.days,
     required this.selected,
     required this.onSelected,
+    this.controller,
   });
+
+  /// Width of one day including the gap after it.
+  static const double extent = 64;
 
   final List<DateTime> days;
   final DateTime selected;
   final ValueChanged<DateTime> onSelected;
+  final ScrollController? controller;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
       height: 82,
       child: ListView.separated(
+        controller: controller,
         scrollDirection: Axis.horizontal,
         itemCount: days.length,
         separatorBuilder: (_, _) => const SizedBox(width: 8),

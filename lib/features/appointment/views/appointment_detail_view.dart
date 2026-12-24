@@ -4,7 +4,6 @@ import 'package:provider/provider.dart';
 
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/app_text_styles.dart';
-import '../../../core/widgets/secondary_button.dart';
 import '../../../core/widgets/link_button.dart';
 import '../../../core/widgets/sub_page_bar.dart';
 import '../../messages/views/start_conversation.dart';
@@ -12,6 +11,8 @@ import '../../property/services/property_service.dart';
 import '../controllers/appointment_detail_controller.dart';
 import '../models/my_appointment.dart';
 import '../services/appointment_service.dart';
+import 'reschedule_sheet.dart';
+import 'widgets/appointment_detail_actions.dart';
 import 'widgets/appointment_detail_content.dart';
 import 'widgets/cancel_appointment_dialog.dart';
 
@@ -43,10 +44,10 @@ class _DetailBody extends StatelessWidget {
         .watch<AppointmentDetailController>();
     final MyAppointment? item = controller.appointment;
     return PopScope(
-      canPop: !controller.changedByCancel,
+      canPop: controller.change == null,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop && context.mounted) {
-          _back(context, controller.changedByCancel);
+          _back(context, controller.change);
         }
       },
       child: Scaffold(
@@ -57,7 +58,7 @@ class _DetailBody extends StatelessWidget {
             children: <Widget>[
               SubPageBar(
                 title: 'Chi tiết lịch hẹn',
-                onBack: () => _back(context, controller.changedByCancel),
+                onBack: () => _back(context, controller.change),
               ),
               Expanded(
                 child: controller.notFound
@@ -91,28 +92,15 @@ class _DetailBody extends StatelessWidget {
                       ),
               ),
               if (item != null && !controller.notFound)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  child: Row(
-                    children: <Widget>[
-                      Expanded(
-                        child: SecondaryButton(
-                          label: 'Nhắn chuyên viên',
-                          onPressed: () => startConversation(
-                            context,
-                            propertyId: item.propertyId,
-                          ),
-                        ),
-                      ),
-                      if (controller.canCancel) ...<Widget>[
-                        const SizedBox(width: 10),
-                        LinkButton(
-                          onPressed: () => _showCancel(context, controller),
-                          child: const Text('Huỷ lịch'),
-                        ),
-                      ],
-                    ],
-                  ),
+                AppointmentDetailActions(
+                  onMessage: () =>
+                      startConversation(context, propertyId: item.propertyId),
+                  onReschedule: controller.canReschedule
+                      ? () => _showReschedule(context, controller, item)
+                      : null,
+                  onCancel: controller.canCancel
+                      ? () => _showCancel(context, controller)
+                      : null,
                 ),
             ],
           ),
@@ -121,11 +109,40 @@ class _DetailBody extends StatelessWidget {
     );
   }
 
-  void _back(BuildContext context, bool changed) {
+  void _back(BuildContext context, AppointmentChange? change) {
     if (context.canPop()) {
-      context.pop(changed);
+      context.pop(change);
     } else {
       context.go(AppRoutePaths.account);
+    }
+  }
+
+  Future<void> _showReschedule(
+    BuildContext context,
+    AppointmentDetailController controller,
+    MyAppointment item,
+  ) async {
+    final ScaffoldMessengerState messenger = ScaffoldMessenger.of(context);
+    final RescheduleResult result = await showRescheduleSheet(
+      context,
+      item,
+      service: controller.service,
+      clock: controller.clock,
+    );
+    if (!context.mounted) return;
+    if (result.moved case final MyAppointment moved) {
+      controller.markMoved(moved);
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('Đã đổi lịch hẹn. Chuyên viên sẽ xác nhận lại.'),
+        ),
+      );
+    } else if (result.reload) {
+      await controller.load(id);
+      final DateTime? now = controller.appointment?.startsAt;
+      if (now != null && now != item.startsAt) {
+        controller.markMoved(controller.appointment!);
+      }
     }
   }
 

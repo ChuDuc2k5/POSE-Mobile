@@ -8,6 +8,9 @@ import '../../property/services/property_service.dart';
 import '../models/my_appointment.dart';
 import '../services/appointment_service.dart';
 
+/// What the customer did to the visit, told to the list when going back.
+enum AppointmentChange { cancelled, moved }
+
 class AppointmentDetailController extends ChangeNotifier {
   AppointmentDetailController(
     this.service,
@@ -25,7 +28,7 @@ class AppointmentDetailController extends ChangeNotifier {
   bool notFound = false;
   bool cancelling = false;
   bool cancellationUncertain = false;
-  bool changedByCancel = false;
+  AppointmentChange? change;
   int _request = 0;
   bool _disposed = false;
 
@@ -72,6 +75,15 @@ class AppointmentDetailController extends ChangeNotifier {
     }
   }
 
+  /// The customer may move a visit whenever they may still cancel it.
+  bool get canReschedule => canCancel;
+
+  void markMoved(MyAppointment value) {
+    appointment = value;
+    change = AppointmentChange.moved;
+    _notify();
+  }
+
   Future<void> _loadHome(String propertyId, int run) async {
     try {
       final PropertyDetail result = await properties.detail(propertyId);
@@ -102,7 +114,7 @@ class AppointmentDetailController extends ChangeNotifier {
         cancellationUncertain = true;
         await load(value.id);
         if (appointment?.status == AppointmentStatus.cancelled) {
-          changedByCancel = true;
+          change = AppointmentChange.cancelled;
           return null;
         }
       }
@@ -112,7 +124,7 @@ class AppointmentDetailController extends ChangeNotifier {
       cancellationUncertain = true;
       await load(value.id);
       if (appointment?.status == AppointmentStatus.cancelled) {
-        changedByCancel = true;
+        change = AppointmentChange.cancelled;
         return null;
       }
       return const ApiException(
@@ -140,7 +152,7 @@ class AppointmentDetailController extends ChangeNotifier {
       notes: value.notes,
       cancelReason: reason,
     );
-    changedByCancel = true;
+    change = AppointmentChange.cancelled;
     _notify();
   }
 

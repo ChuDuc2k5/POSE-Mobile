@@ -43,7 +43,7 @@ void main() {
     expect(controller.appointment?.id, 'appointment-1');
     expect(controller.loading, isFalse);
     expect(await controller.cancel('Tôi bận vào thời gian này'), isNull);
-    expect(controller.changedByCancel, isTrue);
+    expect(controller.change, AppointmentChange.cancelled);
     expect(
       adapter.requests.where((e) => e.path.endsWith('/cancel')),
       hasLength(1),

@@ -11,6 +11,7 @@ import '../../../core/widgets/entrance.dart';
 import '../../../core/widgets/link_button.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/sub_page_bar.dart';
+import '../controllers/appointment_detail_controller.dart';
 import '../controllers/my_appointments_controller.dart';
 import '../models/my_appointment.dart';
 import '../services/appointment_service.dart';
@@ -127,13 +128,16 @@ class _AppointmentsBodyState extends State<_AppointmentsBody> {
                               item: entry.value,
                               now: controller.clock().toUtc(),
                               onTap: () async {
-                                final bool? changed = await context.push<bool>(
-                                  '/appointments/${entry.value.id}',
-                                );
-                                if (context.mounted && changed == true) {
+                                final AppointmentChange? change = await context
+                                    .push<AppointmentChange>(
+                                      '/appointments/${entry.value.id}',
+                                    );
+                                if (context.mounted && change != null) {
                                   final MyAppointmentsController current =
                                       context.read<MyAppointmentsController>();
-                                  current.markCancelled(entry.value.id);
+                                  if (change == AppointmentChange.cancelled) {
+                                    current.markCancelled(entry.value.id);
+                                  }
                                   current.load(refresh: true, silent: true);
                                 }
                               },

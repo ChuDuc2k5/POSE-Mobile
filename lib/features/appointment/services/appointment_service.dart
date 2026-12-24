@@ -65,6 +65,47 @@ class AppointmentService {
       () => client.get('/customer/appointments/$id'),
       onWaking: onWaking,
     );
+    return _item(response);
+  }
+
+  /// Free hours of the advisor who already takes this visit.
+  Future<AppointmentSlots> rescheduleSlots(
+    String id,
+    DateTime date, {
+    void Function()? onWaking,
+  }) async {
+    final Map<String, dynamic> response = await withWakeUp(
+      () => client.get(
+        '/customer/appointments/$id/slots',
+        query: <String, String>{'date': _dateQuery(date)},
+      ),
+      onWaking: onWaking,
+    );
+    return AppointmentSlots.fromJson(response);
+  }
+
+  /// [from] is the time shown to the customer: the server refuses the move
+  /// when an advisor changed it meanwhile.
+  Future<MyAppointment> reschedule(
+    String id, {
+    required String start,
+    required DateTime from,
+    void Function()? onWaking,
+  }) async {
+    final Map<String, dynamic> response = await withWakeUp(
+      () => client.post(
+        '/customer/appointments/$id/reschedule',
+        body: <String, dynamic>{
+          'start': start,
+          'from': from.toUtc().toIso8601String(),
+        },
+      ),
+      onWaking: onWaking,
+    );
+    return _item(response);
+  }
+
+  static MyAppointment _item(Map<String, dynamic> response) {
     final Object? item = response['item'];
     final MyAppointment? result = item is Map
         ? MyAppointment.fromJson(Map<String, dynamic>.from(item))
