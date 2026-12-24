@@ -67,7 +67,7 @@ class _SupportFaqItemState extends State<SupportFaqItem> {
                         color: _focused || _hovered || _pressed
                             ? AppColors.stone
                             : AppColors.surface,
-                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        padding: const EdgeInsets.all(16),
                         child: Row(
                           children: <Widget>[
                             Expanded(
@@ -97,7 +97,7 @@ class _SupportFaqItemState extends State<SupportFaqItem> {
                     curve: AppMotion.standard,
                     child: widget.expanded
                         ? Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                             child: Align(
                               alignment: Alignment.centerLeft,
                               child: widget.answer,

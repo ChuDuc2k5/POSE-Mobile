@@ -144,10 +144,15 @@ class _ChatComposerState extends State<ChatComposer>
                                 textInputAction: TextInputAction.newline,
                                 onChanged: _textChanged,
                                 onSubmitted: (_) => _submit(),
+                                onTapOutside: (_) => _focus.unfocus(),
                                 decoration: const InputDecoration(
                                   hintText: 'Hỏi về căn hộ, giá, khu vực…',
                                   hintMaxLines: 1,
+                                  // The rounded frame around the field is the only border.
+                                  filled: false,
                                   border: InputBorder.none,
+                                  enabledBorder: InputBorder.none,
+                                  focusedBorder: InputBorder.none,
                                   counterText: '',
                                   contentPadding: EdgeInsets.fromLTRB(
                                     18,

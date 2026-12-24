@@ -105,7 +105,7 @@ class _ChatPropertyCardState extends State<ChatPropertyCard> {
                     child: ChatPropertyLink(
                       label: 'Mở chi tiết ${property.name}',
                       onPressed: () => _open(context, property),
-                      child: PropertyImage(cover, fit: BoxFit.cover),
+                      child: SizedBox.expand(child: PropertyImage(cover)),
                     ),
                   ),
                   if (widget.source.number != null)
@@ -163,25 +163,35 @@ class _ChatPropertyCardState extends State<ChatPropertyCard> {
                         icon: LucideIcons.mapPin,
                         value: property.location,
                       ),
-                    if (areaLabel(property.area) != null)
-                      ChatPropertyInfoLine(
-                        icon: LucideIcons.maximize2,
-                        value: areaLabel(property.area)!,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      child: Wrap(
+                        spacing: 12,
+                        runSpacing: 4,
+                        children: <Widget>[
+                          if (areaLabel(property.area) != null)
+                            ChatPropertyFact(
+                              icon: LucideIcons.maximize2,
+                              value: areaLabel(property.area)!,
+                            ),
+                          if (bedroomsLabel(property.bedrooms) != null)
+                            ChatPropertyFact(
+                              icon: LucideIcons.bedDouble,
+                              value: bedroomsLabel(property.bedrooms)!,
+                            ),
+                          if (property.direction?.trim().isNotEmpty == true)
+                            ChatPropertyFact(
+                              icon: LucideIcons.compass,
+                              value: property.direction!,
+                            ),
+                        ],
                       ),
-                    if (bedroomsLabel(property.bedrooms) != null)
-                      ChatPropertyInfoLine(
-                        icon: LucideIcons.bedDouble,
-                        value: bedroomsLabel(property.bedrooms)!,
-                      ),
-                    if (property.direction?.trim().isNotEmpty == true)
-                      ChatPropertyInfoLine(
-                        icon: LucideIcons.compass,
-                        value: property.direction!,
-                      ),
+                    ),
                     Text(
                       priceLabel(property),
                       style: AppTextStyles.label.copyWith(
                         color: AppColors.accent,
+                        fontSize: 16,
                       ),
                     ),
                     if (widget.source.reason?.trim().isNotEmpty == true)
@@ -209,9 +219,9 @@ class _ChatPropertyCardState extends State<ChatPropertyCard> {
                     )
                   : Row(
                       children: <Widget>[
-                        Expanded(child: saveButton),
+                        Expanded(flex: 2, child: saveButton),
                         const SizedBox(width: 8),
-                        Expanded(child: bookButton),
+                        Expanded(flex: 3, child: bookButton),
                       ],
                     ),
             ),

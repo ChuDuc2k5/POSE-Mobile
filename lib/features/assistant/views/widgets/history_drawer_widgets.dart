@@ -317,7 +317,7 @@ class HistoryRowState extends State<HistoryRow>
                               : widget.item.title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.body,
+                          style: AppTextStyles.label.copyWith(fontSize: 14),
                         ),
                         Text(
                           displayHistoryTime(

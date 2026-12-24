@@ -47,9 +47,10 @@ class _ChatChoicesState extends State<ChatChoices> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: <Widget>[
+        const SizedBox(height: 12),
         if (!widget.omitQuestion && widget.choices.question.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 8, bottom: 8),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Text(widget.choices.question),
           ),
         Wrap(

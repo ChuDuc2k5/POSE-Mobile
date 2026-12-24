@@ -114,6 +114,9 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
                   decoration: const InputDecoration(
                     hintText: '909 123 456',
                     border: InputBorder.none,
+                    enabledBorder: InputBorder.none,
+                    focusedBorder: InputBorder.none,
+                    filled: false,
                     contentPadding: EdgeInsets.zero,
                   ),
                 ),

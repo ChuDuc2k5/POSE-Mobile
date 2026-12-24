@@ -171,7 +171,11 @@ class _PrimaryButtonState extends State<PrimaryButton> {
           child: Text(
             widget.label,
             textAlign: TextAlign.center,
-            style: AppTextStyles.label.copyWith(color: AppColors.onDark),
+            style: AppTextStyles.label.copyWith(
+              color: widget.onPressed == null
+                  ? AppColors.muted
+                  : AppColors.onDark,
+            ),
           ),
         ),
         if (widget.showArrow) ...<Widget>[

@@ -59,7 +59,7 @@ class ProfileCard extends StatelessWidget {
                   children: <Widget>[
                     Text(
                       name,
-                      style: AppTextStyles.title,
+                      style: AppTextStyles.title.copyWith(fontSize: 20),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -100,6 +100,8 @@ class ProfileCard extends StatelessWidget {
   Widget _phone(BuildContext context, Profile current) {
     if (current.phone.isEmpty) {
       return LinkButton(
+        // Lines the text up with the card, the touch area stays 48 px high.
+        style: TextButton.styleFrom(padding: EdgeInsets.zero),
         onPressed: () => context.push(AppRoutePaths.phone),
         child: const Text('Thêm số điện thoại', style: AppTextStyles.link),
       );

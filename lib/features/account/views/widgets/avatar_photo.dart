@@ -116,13 +116,13 @@ class _Initials extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       alignment: Alignment.center,
-      color: AppColors.ink,
+      color: AppColors.stone,
       child: Text(
         value,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style: AppTextStyles.title.copyWith(
-          color: AppColors.onDark,
+          color: AppColors.ink,
           fontSize: size * .28,
         ),
       ),

@@ -53,7 +53,7 @@ void main() {
     final TestChatController chat = TestChatController(testWaking: true);
     await _pumpMessage(tester, chat, testMessage(status: ChatStatus.sending));
     expect(
-      find.text('Máy chủ đang khởi động, vui lòng chờ thêm một chút…'),
+      find.text('Trợ lý cần thêm chút thời gian, bạn chờ nhé…'),
       findsOneWidget,
     );
   });

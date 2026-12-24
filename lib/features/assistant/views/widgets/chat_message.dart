@@ -123,12 +123,18 @@ class _ChatMessageViewState extends State<ChatMessageView> {
                     message.text.isEmpty)
                   const Text('Đã dừng', style: AppTextStyles.body),
                 if (message.sources.isNotEmpty)
-                  ChatPropertyCarousel(
-                    key: _carouselKey,
-                    sources: message.sources,
+                  Padding(
+                    padding: const EdgeInsets.only(top: 12),
+                    child: ChatPropertyCarousel(
+                      key: _carouselKey,
+                      sources: message.sources,
+                    ),
                   ),
                 if (message.related.isNotEmpty)
-                  RelatedPropertyRows(sources: message.related),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: RelatedPropertyRows(sources: message.related),
+                  ),
                 if (message.booking != null)
                   ChatBookingCard(property: message.booking!),
                 for (final ChatAction action in message.actions)

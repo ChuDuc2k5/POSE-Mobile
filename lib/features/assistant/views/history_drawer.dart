@@ -178,7 +178,12 @@ class HistoryDrawerHeader extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(16, 12, 8, 8),
     child: Row(
       children: <Widget>[
-        Expanded(child: Text('Lịch sử trò chuyện', style: AppTextStyles.title)),
+        Expanded(
+          child: Text(
+            'Lịch sử trò chuyện',
+            style: AppTextStyles.title.copyWith(fontSize: 20),
+          ),
+        ),
         MotionIconButton(
           icon: LucideIcons.x,
           label: 'Đóng',

@@ -22,7 +22,12 @@ class ChatText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Text.rich(TextSpan(style: AppTextStyles.body, children: _spans()));
+    return Text.rich(
+      TextSpan(
+        style: AppTextStyles.body.copyWith(color: AppColors.ink),
+        children: _spans(),
+      ),
+    );
   }
 
   List<InlineSpan> _spans() {
@@ -39,7 +44,7 @@ class ChatText extends StatelessWidget {
         spans.add(
           TextSpan(
             text: bold,
-            style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w700),
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         );
       } else if (citation != null && citationNumbers.contains(citation)) {
@@ -149,7 +154,10 @@ class ChatListText extends StatelessWidget {
                     bottom: index == lines.length - 1 ? 0 : 4,
                   ),
                   child: ChatText(
-                    text: lines[index],
+                    text: lines[index].replaceFirst(
+                      RegExp(r'^\s*[-*] '),
+                      '•  ',
+                    ),
                     citationNumbers: citationNumbers,
                     onCitation: onCitation,
                   ),

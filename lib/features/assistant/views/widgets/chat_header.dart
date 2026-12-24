@@ -25,8 +25,9 @@ class ChatHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: <Widget>[
-        SizedBox(
+        Container(
           height: 58,
+          padding: const EdgeInsets.symmetric(horizontal: 12),
           child: Stack(
             alignment: Alignment.center,
             children: <Widget>[
@@ -148,10 +149,12 @@ class _OnlineDotState extends State<_OnlineDot>
         scale: .85 + _controller.value * .25,
         child: Opacity(
           opacity: .65 + _controller.value * .35,
-          child: const Icon(
-            LucideIcons.circle,
-            color: AppColors.success,
-            size: 7,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              color: AppColors.success,
+              shape: BoxShape.circle,
+            ),
+            child: SizedBox.square(dimension: 7),
           ),
         ),
       ),

@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart';
+import 'package:flutter/rendering.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
@@ -29,6 +30,8 @@ class _AssistantViewState extends State<AssistantView> {
   bool _stickToEnd = true;
   bool _userDragging = false;
   bool _endScrollScheduled = false;
+  bool _followQuestion = false;
+  final GlobalKey _questionKey = GlobalKey();
   int _endScrollFrames = 0;
   double? _lastEndExtent;
   String? _lastUserMessageId;
@@ -101,7 +104,9 @@ class _AssistantViewState extends State<AssistantView> {
     }
     _wasOpening = _chat.opening;
     _lastUserMessageId = _newestUserMessageId;
+    if (_chat.opening || openingFinished) _followQuestion = false;
     if (newUserMessage) {
+      _followQuestion = !_chat.opening;
       _userDragging = false;
     }
     if (openingStarted || openingFinished || newUserMessage) {
@@ -142,14 +147,36 @@ class _AssistantViewState extends State<AssistantView> {
     _chaseScrollToEnd();
   }
 
+  /// While an answer grows, the list follows it only until the question reaches
+  /// the top: a long answer is then read from its beginning.
+  double get _endTarget {
+    final double end = _scroll.position.maxScrollExtent;
+    final RenderObject? question = _followQuestion
+        ? _questionKey.currentContext?.findRenderObject()
+        : null;
+    if (question == null || !question.attached) return end;
+    final double top =
+        RenderAbstractViewport.of(question)
+            .getOffsetToReveal(question, 0)
+            .offset -
+        20;
+    return top.clamp(0, end).toDouble();
+  }
+
+  void _updateEndButton() {
+    final bool show =
+        _scroll.position.maxScrollExtent - _scroll.position.pixels > 72;
+    if (show != _showEnd) setState(() => _showEnd = show);
+  }
+
   void _chaseScrollToEnd() {
     if (!mounted || !_scroll.hasClients || _userDragging) {
       _endScrollFrames = 0;
       return;
     }
-    final double extent = _scroll.position.maxScrollExtent;
+    final double extent = _endTarget;
     _scroll.jumpTo(extent);
-    if (_showEnd) setState(() => _showEnd = false);
+    _updateEndButton();
     _endScrollFrames--;
     if (_endScrollFrames <= 0) return;
     _lastEndExtent = extent;
@@ -158,13 +185,14 @@ class _AssistantViewState extends State<AssistantView> {
         _endScrollFrames = 0;
         return;
       }
-      final double nextExtent = _scroll.position.maxScrollExtent;
+      final double nextExtent = _endTarget;
       final bool stable =
           _lastEndExtent != null &&
           (nextExtent - _lastEndExtent!).abs() < .5 &&
           (nextExtent - _scroll.position.pixels).abs() < .5;
       if (stable) {
         _endScrollFrames = 0;
+        _updateEndButton();
         return;
       }
       _chaseScrollToEnd();
@@ -260,6 +288,9 @@ class _AssistantViewState extends State<AssistantView> {
     final int lastAssistant = _chat.messages.lastIndexWhere(
       (ChatMessage message) => message.role == ChatRole.assistant,
     );
+    final int lastUser = _chat.messages.lastIndexWhere(
+      (ChatMessage message) => message.role == ChatRole.user,
+    );
     final int lastFailed = _chat.messages.lastIndexWhere(
       (ChatMessage message) =>
           message.role == ChatRole.assistant &&
@@ -287,7 +318,7 @@ class _AssistantViewState extends State<AssistantView> {
                     )) {
                   selected = _chat.messages[index + 1].text;
                 }
-                return ChatMessageView(
+                final Widget view = ChatMessageView(
                   key: ValueKey<String>(message.id),
                   message: message,
                   choicesEnabled:
@@ -296,6 +327,9 @@ class _AssistantViewState extends State<AssistantView> {
                   lastFailed: index == lastFailed,
                   animate: animate,
                 );
+                return index == lastUser
+                    ? KeyedSubtree(key: _questionKey, child: view)
+                    : view;
               },
             ),
           ),
@@ -311,7 +345,10 @@ class _AssistantViewState extends State<AssistantView> {
                     icon: LucideIcons.arrowDown,
                     label: 'Xuống cuối',
                     background: AppColors.surface,
-                    onPressed: _scrollToEnd,
+                    onPressed: () {
+                      _followQuestion = false;
+                      _scrollToEnd();
+                    },
                   )
                 : const SizedBox.shrink(key: ValueKey<String>('hide-end')),
           ),

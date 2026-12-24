@@ -103,7 +103,7 @@ class _SupportState extends State<SupportView> {
                   ],
                   const SizedBox(height: 26),
                   const Text('Câu hỏi thường gặp', style: AppTextStyles.label),
-                  const SizedBox(height: 4),
+                  const SizedBox(height: 10),
                   ...faq.asMap().entries.map(
                     (MapEntry<int, _FaqData> entry) => Entrance(
                       index: entry.key,

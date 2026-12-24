@@ -181,6 +181,45 @@ void main() {
     expect(_toEnd(tester), lessThan(1));
   });
 
+  testWidgets('a long answer is shown from its question, not from its end', (
+    WidgetTester tester,
+  ) async {
+    final _Chat chat = _Chat(_long());
+    await _pump(tester, chat);
+    final ChatMessage question = _message(
+      'new',
+      'Câu hỏi mới',
+      role: ChatRole.user,
+    );
+    for (int size = 0; size <= 60; size += 10) {
+      chat.put(<ChatMessage>[
+        ..._long(),
+        question,
+        _message(
+          'answer',
+          List<String>.filled(size, 'Một dòng trả lời.').join('\n'),
+          status: ChatStatus.sending,
+        ),
+      ]);
+      await _settle(tester);
+    }
+    expect(find.text('Câu hỏi mới').hitTestable(), findsOneWidget);
+    expect(_toEnd(tester), greaterThan(300));
+    await tester.tap(_button('Xuống cuối'));
+    await _settle(tester);
+    expect(_toEnd(tester), lessThan(1));
+  });
+
+  testWidgets('the message field has one border only', (
+    WidgetTester tester,
+  ) async {
+    await _pump(tester, _Chat());
+    final InputDecorator field = tester.widget(find.byType(InputDecorator));
+    expect(field.decoration.enabledBorder, InputBorder.none);
+    expect(field.decoration.focusedBorder, InputBorder.none);
+    expect(field.decoration.filled, isFalse);
+  });
+
   testWidgets('sending during a fling still reaches the end', (
     WidgetTester tester,
   ) async {

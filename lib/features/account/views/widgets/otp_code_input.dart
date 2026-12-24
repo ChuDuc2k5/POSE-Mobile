@@ -98,6 +98,9 @@ class _OtpCodeInputState extends State<OtpCodeInput>
                     cursorColor: const Color(0x00000000),
                     decoration: const InputDecoration(
                       border: InputBorder.none,
+                      enabledBorder: InputBorder.none,
+                      focusedBorder: InputBorder.none,
+                      filled: false,
                       counterText: '',
                       contentPadding: EdgeInsets.zero,
                     ),

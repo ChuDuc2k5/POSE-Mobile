@@ -42,7 +42,11 @@ class UserShell extends StatelessWidget {
               );
             },
             child: hideNav
-                ? const SizedBox.shrink(key: ValueKey<String>('hidden-nav'))
+                // Keeps the page clear of the phone's own navigation strip.
+                ? SizedBox(
+                    key: const ValueKey<String>('hidden-nav'),
+                    height: MediaQuery.paddingOf(context).bottom,
+                  )
                 : BottomNav(
                     key: const ValueKey<String>('visible-nav'),
                     index: index,

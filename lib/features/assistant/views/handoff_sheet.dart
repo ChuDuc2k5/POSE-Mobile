@@ -7,7 +7,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_motion.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../core/widgets/app_sheet.dart';
-import '../../../core/widgets/link_button.dart';
 import '../../../core/widgets/primary_button.dart';
 import '../../../core/widgets/secondary_button.dart';
 import '../../account/controllers/profile_controller.dart';
@@ -151,10 +150,7 @@ class _HandoffContentState extends State<_HandoffContent> {
         textAlign: TextAlign.center,
       ),
       const SizedBox(height: 12),
-      LinkButton(
-        onPressed: _openPhone,
-        child: const Text('Thêm số điện thoại'),
-      ),
+      PrimaryButton(label: 'Thêm số điện thoại', onPressed: _openPhone),
       const SizedBox(height: 16),
       SecondaryButton(label: 'Để sau', onPressed: _closeSheet),
       const SizedBox(height: 16),

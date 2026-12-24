@@ -43,7 +43,7 @@ class _ChatTypingStateState extends State<ChatTypingState>
   @override
   Widget build(BuildContext context) {
     final String label = widget.waking
-        ? 'Máy chủ đang khởi động, vui lòng chờ thêm một chút…'
+        ? 'Trợ lý cần thêm chút thời gian, bạn chờ nhé…'
         : 'Đang suy nghĩ…';
     return Row(
       children: <Widget>[

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pose_mobile/app/app.dart';
@@ -33,6 +35,13 @@ void main() {
       await _settle(tester);
       expect(tester.takeException(), isNull);
       expect(size.height - 260 - bottom(), inInclusiveRange(0, 12));
+      // In a conversation the tab bar is hidden: stay clear of the system strip.
+      tester.view.viewInsets = FakeViewPadding.zero;
+      tester.view.padding = const FakeViewPadding(top: 24, bottom: 20);
+      unawaited(harness.dependencies.chat.send('Căn hộ Quận 7'));
+      await _settle(tester);
+      expect(find.byType(BottomNav), findsNothing);
+      expect(size.height - 20 - bottom(), inInclusiveRange(0, 12));
     });
   }
 }

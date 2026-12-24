@@ -33,7 +33,7 @@ class SubPageBar extends StatelessWidget {
           children: <Widget>[
             ExcludeSemantics(
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 56),
+                padding: const EdgeInsets.symmetric(horizontal: 68),
                 child: Text(
                   title,
                   style: AppTextStyles.label,
@@ -44,7 +44,7 @@ class SubPageBar extends StatelessWidget {
               ),
             ),
             Positioned(
-              left: 0,
+              left: 12,
               top: 6,
               child: MotionIconButton(
                 icon: LucideIcons.arrowLeft,
@@ -61,7 +61,7 @@ class SubPageBar extends StatelessWidget {
               ),
             ),
             if (trailing != null)
-              Positioned(right: 0, top: 6, child: trailing!),
+              Positioned(right: 12, top: 6, child: trailing!),
           ],
         ),
       ),

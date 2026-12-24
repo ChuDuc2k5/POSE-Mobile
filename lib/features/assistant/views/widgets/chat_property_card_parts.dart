@@ -175,6 +175,24 @@ class ChatPropertyInfoLine extends StatelessWidget {
   }
 }
 
+/// A short fact that shares its line with the other ones.
+class ChatPropertyFact extends StatelessWidget {
+  const ChatPropertyFact({super.key, required this.icon, required this.value});
+
+  final IconData icon;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      Icon(icon, size: 14, color: AppColors.muted),
+      const SizedBox(width: 5),
+      Flexible(child: Text(value, style: AppTextStyles.caption)),
+    ],
+  );
+}
+
 String? propertyCoverUrl(BuildContext context, Property property) {
   return property.coverId == null
       ? null
