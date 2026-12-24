@@ -10,6 +10,7 @@ import '../../property/models/property_filters.dart';
 import '../../property/services/property_service.dart';
 import '../controllers/filter_controller.dart';
 import '../utils/filter_formatters.dart';
+import 'widgets/detail_filter_sections.dart';
 import 'widgets/search_widgets.dart';
 
 Future<PropertyFilters?> showPropertyFilters(
@@ -173,6 +174,10 @@ class _FilterSheetState extends State<_FilterSheet> {
                           _areaChoices(controller),
                           _section('PHÒNG NGỦ'),
                           _bedroomChoices(controller),
+                          DetailFilterSections(
+                            filters: controller.draft,
+                            onChanged: controller.change,
+                          ),
                           _section('TÌNH TRẠNG'),
                           _availabilityChoices(controller),
                         ],

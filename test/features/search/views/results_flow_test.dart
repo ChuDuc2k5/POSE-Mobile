@@ -274,12 +274,26 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Cho thuê').last);
     await tester.tap(find.text('3+'));
+    for (final String label in <String>[
+      '2+ PT',
+      'Đông Nam',
+      'Sổ hồng',
+      'Đầy đủ nội thất',
+    ]) {
+      await tester.ensureVisible(find.text(label).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(label).last);
+    }
     await tester.pumpAndSettle();
     await tester.tap(find.text('Xem 30 kết quả'));
     await tester.pumpAndSettle();
     final Map<String, dynamic> query = searches().last.queryParameters;
     expect(query['transaction'], 'Rent');
     expect('${query['bedrooms']}', '3');
+    expect('${query['bathrooms']}', '2');
+    expect(query['directions'], 'SouthEast');
+    expect(query['legal'], 'PinkBook');
+    expect(query['furniture'], 'Full');
     expect(query.containsKey('maxPrice'), isFalse);
     expect(query['project'], 'the-krista');
   });

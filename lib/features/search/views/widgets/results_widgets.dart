@@ -52,6 +52,23 @@ class ResultsChips extends StatelessWidget {
         ),
       if (filters.bedrooms case final int value)
         _ChipData('bedrooms', '$value+ phòng ngủ'),
+      if (filters.bathrooms case final int value)
+        _ChipData('bathrooms', '$value+ phòng tắm'),
+      if (filters.directions.isNotEmpty)
+        _ChipData(
+          'directions',
+          'Hướng ${filters.directions.map((value) => value.label).join(', ')}',
+        ),
+      if (filters.legal.isNotEmpty)
+        _ChipData(
+          'legal',
+          filters.legal.map((value) => value.label).join(', '),
+        ),
+      if (filters.furniture.isNotEmpty)
+        _ChipData(
+          'furniture',
+          filters.furniture.map((value) => value.label).join(', '),
+        ),
       if (filters.availability case final Availability value)
         _ChipData(
           'availability',

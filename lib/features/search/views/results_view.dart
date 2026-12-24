@@ -8,6 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../property/controllers/favorites_controller.dart';
 import '../../property/models/property.dart';
+import '../../property/models/detail_choices.dart';
 import '../../property/models/property_filters.dart';
 import '../../property/services/property_service.dart';
 import '../../property/views/widgets/property_card.dart';
@@ -174,6 +175,14 @@ class _ResultsViewState extends State<ResultsView> {
     if (key == 'price') next = next.copyWith(minPrice: null, maxPrice: null);
     if (key == 'area') next = next.copyWith(minArea: null, maxArea: null);
     if (key == 'bedrooms') next = next.copyWith(bedrooms: null);
+    if (key == 'bathrooms') next = next.copyWith(bathrooms: null);
+    if (key == 'directions') {
+      next = next.copyWith(directions: const <HomeDirection>{});
+    }
+    if (key == 'legal') next = next.copyWith(legal: const <LegalPaper>{});
+    if (key == 'furniture') {
+      next = next.copyWith(furniture: const <FurnitureLevel>{});
+    }
     if (key == 'availability') next = next.copyWith(availability: null);
     _updateFiltersAndScroll(next);
   }
