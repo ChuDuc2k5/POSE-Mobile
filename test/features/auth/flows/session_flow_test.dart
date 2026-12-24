@@ -71,7 +71,7 @@ void main() {
     addTearDown(harness.dispose);
     await harness.pump(tester);
 
-    expect(find.text('Không có kết nối mạng'), findsOneWidget);
+    expect(find.text('Chưa thể kết nối'), findsOneWidget);
     expect(find.text('Thử lại'), findsOneWidget);
     harness.adapter.handler = (RequestOptions _) async =>
         jsonResponse(sessionJson(accessToken: 'retried-access'));

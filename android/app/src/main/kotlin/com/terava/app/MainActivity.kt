@@ -75,6 +75,11 @@ class MainActivity : FlutterActivity() {
                 "clearAll" -> {
                     notificationManager().cancelAll()
                     TeravaMessagingService.clearDeliveredMessages(this)
+                    TeravaMessagingService.setMessagesAllowed(this, false)
+                    result.success(null)
+                }
+                "allowMessages" -> {
+                    TeravaMessagingService.setMessagesAllowed(this, true)
                     result.success(null)
                 }
                 else -> result.notImplemented()

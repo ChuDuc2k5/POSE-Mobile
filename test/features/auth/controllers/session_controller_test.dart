@@ -66,8 +66,12 @@ void main() {
     for (final Object failure in <Object>[
       jsonResponse(<String, String>{'message': 'busy'}, statusCode: 429),
       jsonResponse(<String, String>{'message': 'down'}, statusCode: 503),
+      DioExceptionType.connectionTimeout,
       DioExceptionType.connectionError,
     ]) {
+      final bool waking =
+          failure == DioExceptionType.connectionTimeout ||
+          failure is ResponseBody && failure.statusCode == 503;
       final MemorySecureStore store = MemorySecureStore();
       final Session value = _session(DateTime.utc(2020));
       await SessionStorage(store).write(value);
@@ -83,7 +87,9 @@ void main() {
       expect(store.values, isNotEmpty);
       expect(
         controller.reason,
-        'Không có kết nối mạng. Vui lòng kiểm tra và thử lại.',
+        waking
+            ? 'Máy chủ đang khởi động. Vui lòng thử lại sau ít giây.'
+            : 'Không có kết nối mạng. Vui lòng kiểm tra và thử lại.',
       );
     }
   });

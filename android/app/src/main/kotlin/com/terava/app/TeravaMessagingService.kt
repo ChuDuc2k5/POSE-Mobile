@@ -26,6 +26,8 @@ class TeravaMessagingService : FlutterFirebaseMessagingService() {
     override fun onMessageReceived(remoteMessage: RemoteMessage) {
         super.onMessageReceived(remoteMessage)
         if (MainActivity.isForeground) return
+        // Nobody is signed in: a late message belongs to the account that left.
+        if (!getSharedPreferences(PREFERENCES, MODE_PRIVATE).getBoolean(MESSAGES_ALLOWED, true)) return
         val data = remoteMessage.data
         if (data["kind"] != "message" || data["screen"] != "conversation") return
         val conversationId = data["id"]?.takeIf { it.isNotBlank() } ?: return
@@ -183,6 +185,14 @@ class TeravaMessagingService : FlutterFirebaseMessagingService() {
         private const val PREFERENCES = "terava_push"
         private const val DELIVERED_IDS = "delivered_message_ids"
         private const val GROUP_KEY = "terava_messages"
+        private const val MESSAGES_ALLOWED = "messages_allowed"
+
+        fun setMessagesAllowed(context: android.content.Context, allowed: Boolean) {
+            context.getSharedPreferences(PREFERENCES, android.content.Context.MODE_PRIVATE)
+                .edit()
+                .putBoolean(MESSAGES_ALLOWED, allowed)
+                .apply()
+        }
 
         fun clearDeliveredMessages(context: android.content.Context) {
             // Names of the previous account must not stay on the phone after signing out.

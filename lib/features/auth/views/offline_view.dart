@@ -13,8 +13,10 @@ class OfflineView extends StatelessWidget {
   Widget build(BuildContext context) {
     return StatusScreen(
       icon: LucideIcons.wifiOff,
-      title: 'Không có kết nối mạng',
-      message: 'Kiểm tra kết nối rồi thử lại để tiếp tục phiên đăng nhập.',
+      title: 'Chưa thể kết nối',
+      message:
+          'Kiểm tra mạng rồi thử lại, bạn vẫn đang đăng nhập. Nếu máy chủ vừa '
+          'khởi động, có thể cần chờ khoảng một phút.',
       primaryLabel: 'Thử lại',
       onPrimary: onRetry,
       iconBackground: AppColors.stone,

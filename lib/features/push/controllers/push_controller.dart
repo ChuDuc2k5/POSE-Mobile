@@ -39,6 +39,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   static const String permissionSheetKey = 'push_permission_sheet_shown';
+  static const String pendingTokenDeletionKey = 'push_token_deletion_pending';
 
   final SessionController session;
   final ProfileController profile;
@@ -137,6 +138,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     } catch (_) {}
     if (_disposed) return;
     _notify();
+    unawaited(_retryTokenDeletion());
     unawaited(_reconcile());
   }
 
@@ -197,10 +199,26 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     ]);
   }
 
+  /// Without a connection the token survives, and this phone would keep getting
+  /// the notifications of the account that left. The next start tries again.
   Future<void> _deleteToken() async {
     try {
-      await messaging.deleteToken();
+      await store.write(pendingTokenDeletionKey, '1');
     } catch (_) {}
+    try {
+      await messaging.deleteToken();
+      await store.delete(pendingTokenDeletionKey);
+    } catch (_) {}
+  }
+
+  Future<void> _retryTokenDeletion() async {
+    if (session.status != SessionStatus.signedOut) return;
+    try {
+      if (await store.read(pendingTokenDeletionKey) != '1') return;
+    } catch (_) {
+      return;
+    }
+    if (session.status == SessionStatus.signedOut) await _deleteToken();
   }
 
   @override
@@ -215,6 +233,7 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
     try {
       _permission = await messaging.permissionState();
     } catch (_) {}
+    await _retryTokenDeletion();
     await _reconcile(forceRetry: true);
   }
 
@@ -236,6 +255,9 @@ class PushController extends ChangeNotifier with WidgetsBindingObserver {
       _permissionSheetEligible = false;
       _notify();
       return;
+    }
+    if (current == SessionStatus.signedOut && previous != current) {
+      unawaited(_retryTokenDeletion());
     }
     if (!session.isSignedIn) return;
     _explicitSignOut = false;

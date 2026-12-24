@@ -217,9 +217,7 @@ class SessionController extends ChangeNotifier implements TokenProvider {
         await _becomeSignedOut(_reasonForClear(exception), exception.kind);
       } else {
         _status = SessionStatus.offline;
-        _reason = exception.isNetworkFailure
-            ? 'Không có kết nối mạng. Vui lòng kiểm tra và thử lại.'
-            : exception.message;
+        _reason = _offlineReason(exception);
         _failure = exception.kind;
         _notify();
       }
@@ -229,6 +227,16 @@ class SessionController extends ChangeNotifier implements TokenProvider {
       _failure = ApiFailureKind.network;
       _notify();
     }
+  }
+
+  String _offlineReason(ApiException exception) {
+    if (exception.timedOut ||
+        const <int>{502, 503, 504}.contains(exception.status)) {
+      return 'Máy chủ đang khởi động. Vui lòng thử lại sau ít giây.';
+    }
+    return exception.isNetworkFailure
+        ? 'Không có kết nối mạng. Vui lòng kiểm tra và thử lại.'
+        : exception.message;
   }
 
   bool _clearsSession(ApiException exception) {

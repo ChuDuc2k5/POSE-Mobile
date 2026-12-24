@@ -75,6 +75,12 @@ class PushRegistration {
           owner.profile.profile?.notificationsEnabled == true) {
         owner._registeredKey = key;
         owner._registrationFailed = false;
+        // The token now belongs to this account.
+        unawaited(
+          owner.store
+              .delete(PushController.pendingTokenDeletionKey)
+              .catchError((Object _) {}),
+        );
         owner._notify();
       } else if (!owner._disposed &&
           owner.session.session?.user.id == current.user.id &&

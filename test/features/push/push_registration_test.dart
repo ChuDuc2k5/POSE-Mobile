@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/widgets.dart' show AppLifecycleState;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pose_mobile/features/account/models/profile.dart';
 import 'package:pose_mobile/features/push/controllers/push_controller.dart';
@@ -33,6 +34,33 @@ void main() {
   tearDown(() async {
     await messaging.close();
     harness.dispose();
+  });
+
+  test('a token that could not be deleted offline is deleted later', () async {
+    harness.dependencies.sessions.setSession(storedSession());
+    controller.start();
+    await pumpEventQueue(times: 50);
+    messaging.token = null;
+    await harness.dependencies.sessions.signOut();
+    await pumpEventQueue(times: 50);
+    expect(messaging.deleteCalls, 1);
+    expect(
+      await harness.store.read(PushController.pendingTokenDeletionKey),
+      '1',
+    );
+
+    messaging.token = 'fcm-token-12345678901234567890';
+    controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await pumpEventQueue(times: 50);
+    expect(messaging.deleteCalls, 2);
+    expect(
+      await harness.store.read(PushController.pendingTokenDeletionKey),
+      isNull,
+    );
+
+    controller.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await pumpEventQueue(times: 50);
+    expect(messaging.deleteCalls, 2);
   });
 
   test('a failing profile is not requested again and again', () async {

@@ -103,9 +103,15 @@ class FirebasePushMessaging implements PushMessaging {
   }
 
   @override
-  Future<String?> getToken() async =>
-      // The backend contract requires the FCM token, not the newer FID.
-      _available ? _plugin.getToken() : null; // ignore: deprecated_member_use, reason: FCM token is the backend registration credential.
+  Future<String?> getToken() async {
+    if (!_available) return null;
+    try {
+      // Only a signed-in account asks for the token: message cards may show again.
+      await _nativePushChannel.invokeMethod<void>('allowMessages');
+    } catch (_) {}
+    // The backend contract requires the FCM token, not the newer FID.
+    return _plugin.getToken(); // ignore: deprecated_member_use, reason: FCM token is the backend registration credential.
+  }
 
   @override
   Stream<String> get onTokenRefresh => _available

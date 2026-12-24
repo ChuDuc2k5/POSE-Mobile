@@ -356,10 +356,17 @@ class ApiClient {
         throw _unauthorized();
       }
     } on ApiException catch (exception) {
-      if (_hasUsableCurrentToken(provider) && exception.isNetworkFailure) {
+      final bool usable = _hasUsableCurrentToken(provider);
+      if (usable && exception.isNetworkFailure) {
         return;
       }
-      if (!_hasUsableCurrentToken(provider)) {
+      // Being offline, or a server still waking up, does not end the session.
+      final bool rejected = const <int>{
+        400,
+        401,
+        403,
+      }.contains(exception.status);
+      if (!usable && rejected) {
         throw _unauthorized();
       }
       rethrow;

@@ -44,7 +44,8 @@ class _SupportState extends State<SupportView> {
       _FaqData(
         question: 'Huỷ hoặc đổi lịch',
         answer: const Text(
-          'Liên hệ chuyên viên phụ trách để huỷ hoặc đổi lịch.',
+          'Vào Tài khoản, mở Lịch hẹn của tôi rồi chọn lịch cần thay đổi. '
+          'Bạn có thể đổi giờ hoặc huỷ lịch ngay tại đó.',
           style: AppTextStyles.body,
         ),
       ),

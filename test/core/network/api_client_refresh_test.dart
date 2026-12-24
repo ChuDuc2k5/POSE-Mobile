@@ -101,6 +101,56 @@ void main() {
     expect(adapter.requests, hasLength(1));
   });
 
+  for (final (ApiException failure, int? status) in <(ApiException, int?)>[
+    (
+      const ApiException(
+        kind: ApiFailureKind.network,
+        message: 'Không có kết nối mạng.',
+      ),
+      null,
+    ),
+    (
+      const ApiException(
+        kind: ApiFailureKind.unavailable,
+        message: 'Máy chủ đang khởi động.',
+        status: 503,
+      ),
+      503,
+    ),
+    (
+      const ApiException(
+        kind: ApiFailureKind.unauthorized,
+        message: 'Hết hạn.',
+        status: 401,
+      ),
+      401,
+    ),
+  ]) {
+    test('an expired token with a refresh failing on $status', () async {
+      final FakeTokenProvider provider = FakeTokenProvider()
+        ..expiry = DateTime.now().toUtc().subtract(const Duration(minutes: 5))
+        ..refreshCompleter = Completer<bool>();
+      final FakeHttpAdapter adapter = FakeHttpAdapter(
+        (_) async => jsonResponse(<String, String>{'ok': 'yes'}),
+      );
+      final Future<Map<String, dynamic>> request = makeClient(
+        adapter,
+        provider,
+      ).get('/protected');
+      final Future<void> expectation = expectLater(
+        request,
+        throwsA(
+          isA<ApiException>()
+              .having((ApiException e) => e.status, 'status', status)
+              .having((ApiException e) => e.kind, 'kind', failure.kind),
+        ),
+      );
+      provider.refreshCompleter!.completeError(failure);
+      await expectation;
+      expect(adapter.requests, isEmpty);
+    });
+  }
+
   test('a late 401 from the old token reuses a completed refresh', () async {
     final FakeTokenProvider provider = FakeTokenProvider();
     provider.refreshCompleter = Completer<bool>();
