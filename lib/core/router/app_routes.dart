@@ -20,6 +20,7 @@ abstract final class AppRoutePaths {
   static const String phone = '/account/phone';
   static const String privacy = '/account/privacy';
   static const String accountNotifications = '/account/notifications';
+  static const String deleteAccount = '/account/delete';
   static const String support = '/account/support';
   static const String terms = '/account/terms';
   static const String about = '/account/about';
@@ -27,5 +28,6 @@ abstract final class AppRoutePaths {
   static const String conversations = '/conversations';
   static const String appointments = '/appointments';
   static const String saved = '/saved';
+  static const String recent = '/recent';
   static const String inquiries = '/inquiries';
 }

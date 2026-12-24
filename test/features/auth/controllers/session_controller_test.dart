@@ -139,6 +139,34 @@ void main() {
     },
   );
 
+  test(
+    'leaving a deleted account is not shown as an expired session',
+    () async {
+      final MemorySecureStore store = MemorySecureStore();
+      final SessionController controller = _controller(
+        store,
+        refreshResponse: jsonResponse(<String, String>{
+          'message': 'Phiên không tồn tại.',
+        }, statusCode: 401),
+        signOutResponse: DioExceptionType.connectionError,
+      );
+      await controller.setSession(_session(DateTime.utc(2027)));
+      bool? refreshed;
+      // Removing the push device answers 401, which asks for a new token.
+      controller.beforeSignOut = () async {
+        refreshed = await controller.refreshToken();
+      };
+
+      await controller.signOutDeleted();
+
+      expect(refreshed, isFalse);
+      expect(controller.status, SessionStatus.signedOut);
+      expect(controller.reason, isNull);
+      expect(controller.failure, isNull);
+      expect(store.values, isEmpty);
+    },
+  );
+
   test('expired offline restore retries with the fake clock and stores the new token', () async {
     final MemorySecureStore store = MemorySecureStore();
     await SessionStorage(store).write(_session(DateTime.utc(2020)));

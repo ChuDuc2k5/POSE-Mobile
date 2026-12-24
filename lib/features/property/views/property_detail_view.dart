@@ -12,6 +12,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
 import '../../../features/appointment/views/booking_sheet.dart';
 import '../controllers/favorites_controller.dart';
+import '../../recent/controllers/recently_viewed_controller.dart';
 import '../controllers/property_detail_controller.dart';
 import '../models/property.dart';
 import '../models/property_detail.dart';
@@ -61,6 +62,7 @@ class PropertyDetailView extends StatelessWidget {
       create: (BuildContext context) => PropertyDetailController(
         context.read<PropertyService>(),
         context.read<FavoritesController>(),
+        context.read<RecentlyViewedController?>()?.record,
       )..load(id),
       child: child,
     );

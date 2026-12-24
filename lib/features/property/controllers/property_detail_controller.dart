@@ -9,10 +9,11 @@ import 'favorites_controller.dart';
 enum PropertyDetailStatus { idle, loading, loaded, error, notFound }
 
 class PropertyDetailController extends ChangeNotifier {
-  PropertyDetailController(this.service, [this.favorites]);
+  PropertyDetailController(this.service, [this.favorites, this.onLoaded]);
 
   final PropertyService service;
   final FavoritesController? favorites;
+  final void Function(PropertyDetail detail)? onLoaded;
 
   PropertyDetailStatus status = PropertyDetailStatus.idle;
   PropertyDetail? detail;
@@ -66,6 +67,7 @@ class PropertyDetailController extends ChangeNotifier {
       status = PropertyDetailStatus.loaded;
       waking = false;
       _notify();
+      onLoaded?.call(loaded);
 
       await Future.wait<void>(<Future<void>>[
         _recordViewOnce(id),

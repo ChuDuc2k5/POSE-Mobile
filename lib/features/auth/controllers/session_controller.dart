@@ -30,6 +30,7 @@ class SessionController extends ChangeNotifier implements TokenProvider {
   ApiFailureKind? _failure;
   bool _disposed = false;
   int _generation = 0;
+  bool _deleted = false;
   Future<void>? _restoreFuture;
   Future<void> _storageQueue = Future<void>.value();
 
@@ -97,7 +98,7 @@ class SessionController extends ChangeNotifier implements TokenProvider {
   @override
   Future<bool> refreshToken() async {
     final Session? current = _session;
-    if (current == null || _status == SessionStatus.signedOut) {
+    if (current == null || _deleted || _status == SessionStatus.signedOut) {
       return false;
     }
     final int generation = _generation;
@@ -167,6 +168,17 @@ class SessionController extends ChangeNotifier implements TokenProvider {
     try {
       await googleSignOut();
     } catch (_) {}
+  }
+
+  /// Signs out of an account that no longer exists. Its token is refused from
+  /// now on, which must not be shown as an expired session.
+  Future<void> signOutDeleted() async {
+    _deleted = true;
+    try {
+      await signOut();
+    } finally {
+      _deleted = false;
+    }
   }
 
   void acknowledgeFailure() {

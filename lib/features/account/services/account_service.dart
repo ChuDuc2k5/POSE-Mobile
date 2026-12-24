@@ -149,6 +149,19 @@ class AccountService {
     return ContactConsents.fromJson(response);
   }
 
+  /// Accounts made with Google or Facebook have no password to ask for.
+  Future<bool> deletionNeedsPassword() async {
+    final response = await withWakeUp(() => client.get('/account/deletion'));
+    return response['requiresPassword'] != false;
+  }
+
+  Future<void> deleteAccount({String? password}) async {
+    await client.post(
+      '/account/deletion',
+      body: <String, dynamic>{'confirm': true, 'password': ?password},
+    );
+  }
+
   Future<bool> behaviorEnabled() async {
     final response = await withWakeUp(
       () => client.get('/account/lead-behavior'),

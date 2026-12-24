@@ -28,6 +28,7 @@ import '../features/push/services/push_device_service.dart';
 import '../features/push/services/push_messaging.dart';
 import '../features/push/services/push_settings_launcher.dart';
 import '../features/inquiry/services/inquiry_service.dart';
+import '../features/recent/controllers/recently_viewed_controller.dart';
 import '../features/messages/controllers/conversations_controller.dart';
 import '../features/messages/services/messages_service.dart';
 import '../features/messages/services/messages_realtime.dart';
@@ -137,6 +138,11 @@ class AppDependencies {
       pushSettingsLauncher:
           pushSettingsLauncher ?? const AndroidPushSettingsLauncher(),
       inquiries: InquiryService(api),
+      recent: RecentlyViewedController(
+        resolvedProperties,
+        resolvedStore,
+        userId: () => sessions.session?.user.id,
+      ),
       messages: resolvedMessages,
       conversations: resolvedConversations,
       messagesOwner: resolvedMessagesOwner,
@@ -166,6 +172,7 @@ class AppDependencies {
     required this.push,
     required this.pushSettingsLauncher,
     required this.inquiries,
+    required this.recent,
     required this.messages,
     required this.conversations,
     required this.messagesOwner,
@@ -193,6 +200,7 @@ class AppDependencies {
   final PushController push;
   final PushSettingsLauncher pushSettingsLauncher;
   final InquiryService inquiries;
+  final RecentlyViewedController recent;
   final MessagesService messages;
   final ConversationsController conversations;
   final MessagesRealtimeOwner messagesOwner;

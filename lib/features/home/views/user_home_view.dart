@@ -12,9 +12,11 @@ import '../../property/models/property.dart';
 import '../../property/models/property_filters.dart';
 import '../../property/services/property_service.dart';
 import '../../property/views/widgets/waking_notice.dart';
+import '../../recent/controllers/recently_viewed_controller.dart';
 import '../controllers/user_home_controller.dart';
 import 'widgets/home_chrome_widgets.dart';
 import 'widgets/home_feed_widgets.dart';
+import 'widgets/home_recent_section.dart';
 
 class UserHomeView extends StatefulWidget {
   const UserHomeView({super.key});
@@ -37,6 +39,7 @@ class _UserHomeViewState extends State<UserHomeView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _controller.load();
+        _loadRecent();
       }
     });
   }
@@ -47,6 +50,17 @@ class _UserHomeViewState extends State<UserHomeView> {
       ..removeListener(_controllerChanged)
       ..dispose();
     super.dispose();
+  }
+
+  Future<void> _loadRecent() async {
+    final RecentlyViewedController? recent = context
+        .read<RecentlyViewedController?>();
+    final FavoritesController? favorites = context.read<FavoritesController?>();
+    await recent?.load();
+    final List<Property> homes = recent?.items ?? const <Property>[];
+    if (homes.isNotEmpty) {
+      await favorites?.load(homes.map((Property home) => home.id));
+    }
   }
 
   void _controllerChanged() {
@@ -107,6 +121,7 @@ class _UserHomeViewState extends State<UserHomeView> {
                   total: _controller.feed?.total,
                 ),
                 const SizedBox(height: 30),
+                const HomeRecentSection(),
                 _FeedContent(controller: _controller),
                 const SizedBox(height: 34),
                 HomeAssistantCard(onTap: () => goToAssistant(context)),

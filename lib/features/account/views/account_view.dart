@@ -101,6 +101,11 @@ class _AccountViewState extends State<AccountView> {
                         onPressed: () => context.push(AppRoutePaths.saved),
                       ),
                       AccountMenuRow(
+                        icon: LucideIcons.eye,
+                        title: 'Đã xem gần đây',
+                        onPressed: () => context.push(AppRoutePaths.recent),
+                      ),
+                      AccountMenuRow(
                         icon: LucideIcons.calendarDays,
                         title: 'Lịch hẹn của tôi',
                         onPressed: () => context.push('/appointments'),
@@ -133,6 +138,13 @@ class _AccountViewState extends State<AccountView> {
                       onPressed: () =>
                           context.push(AppRoutePaths.accountNotifications),
                     ),
+                    if (session.role == UserRole.user)
+                      AccountMenuRow(
+                        icon: LucideIcons.trash2,
+                        title: 'Xoá tài khoản',
+                        onPressed: () =>
+                            context.push(AppRoutePaths.deleteAccount),
+                      ),
                   ]),
                 ),
                 const SizedBox(height: 20),

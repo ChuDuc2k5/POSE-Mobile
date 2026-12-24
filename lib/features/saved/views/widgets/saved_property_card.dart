@@ -21,12 +21,16 @@ class SavedPropertyCard extends StatelessWidget {
     required this.onTap,
     required this.onRemove,
     required this.onBook,
+    this.removeIcon = LucideIcons.bookmarkMinus,
+    this.removeLabel = 'Bỏ lưu',
   });
 
   final SavedProperty item;
   final VoidCallback onTap;
   final VoidCallback? onRemove;
   final VoidCallback onBook;
+  final IconData removeIcon;
+  final String removeLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -190,8 +194,8 @@ class SavedPropertyCard extends StatelessWidget {
   );
 
   Widget _bookmark(String title) => MotionIconButton(
-    icon: LucideIcons.bookmarkMinus,
-    label: 'Bỏ lưu $title',
+    icon: removeIcon,
+    label: '$removeLabel $title',
     color: AppColors.accent,
     showTooltip: false,
     onPressed: onRemove,

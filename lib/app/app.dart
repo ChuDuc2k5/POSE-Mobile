@@ -25,6 +25,7 @@ import '../features/notifications/models/notification_target.dart';
 import 'dependencies.dart';
 import 'router.dart';
 import '../features/inquiry/services/inquiry_service.dart';
+import '../features/recent/controllers/recently_viewed_controller.dart';
 import '../features/messages/controllers/conversations_controller.dart';
 import '../features/messages/services/messages_service.dart';
 import '../features/messages/services/messages_realtime.dart';
@@ -91,6 +92,7 @@ class _TeravaAppState extends State<TeravaApp> {
       widget.dependencies.chat.clear();
       widget.dependencies.history.clear();
       widget.dependencies.profile.clear();
+      widget.dependencies.recent.signedOut();
       widget.dependencies.conversations.clear();
       widget.dependencies.messages.clearImageBudget();
       widget.dependencies.notifications.clear();
@@ -125,6 +127,9 @@ class _TeravaAppState extends State<TeravaApp> {
           value: widget.dependencies.appointments,
         ),
         Provider<InquiryService>.value(value: widget.dependencies.inquiries),
+        ChangeNotifierProvider<RecentlyViewedController>.value(
+          value: widget.dependencies.recent,
+        ),
         ChangeNotifierProvider<ConversationsController>.value(
           value: widget.dependencies.conversations,
         ),
