@@ -89,9 +89,14 @@ class _RelatedRowState extends State<_RelatedRow> {
                 SizedBox(
                   width: 72,
                   height: 72,
-                  child: PropertyImage(
-                    propertyCoverUrl(context, property),
-                    borderRadius: BorderRadius.circular(10),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: <Widget>[
+                      PropertyImage(
+                        propertyCoverUrl(context, property),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 10),

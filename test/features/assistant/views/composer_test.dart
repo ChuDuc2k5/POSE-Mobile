@@ -86,6 +86,18 @@ void main() {
     expect(find.text('Tin nhắn tối đa 2.000 ký tự.'), findsOneWidget);
   });
 
+  testWidgets('exactly 2000 characters still sends', (
+    WidgetTester tester,
+  ) async {
+    final TestChatController chat = TestChatController();
+    await _pump(tester, chat);
+    final String value = List<String>.filled(2000, 'a').join();
+    await tester.enterText(find.byType(TextField), value);
+    await tester.pump();
+    await tester.tap(find.bySemanticsLabel('Gửi tin nhắn'));
+    expect(chat.sent, <String>[value]);
+  });
+
   testWidgets('empty composer does not send', (WidgetTester tester) async {
     final TestChatController chat = TestChatController();
     await _pump(tester, chat);

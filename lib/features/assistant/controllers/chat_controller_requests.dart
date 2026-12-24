@@ -167,6 +167,7 @@ extension ChatControllerRequests on ChatController {
     _waking = false;
     _wakeTimer = timerFactory(delay, () {
       if (_isCurrent(generation) && _busy) {
+        _readingPhotos = 0;
         _waking = true;
         _notify();
       }

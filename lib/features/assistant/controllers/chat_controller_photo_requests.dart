@@ -27,7 +27,13 @@ typedef _PhotoResender = Future<void> Function({
 
 extension ChatControllerPhotoRequests on ChatController {
   Future<void> sendPhotos(String text) async {
-    if (_disposed || _busy || _preparingPhotos || _photos.isEmpty) return;
+    if (_disposed ||
+        _busy ||
+        _preparingPhotos ||
+        _photos.isEmpty ||
+        _badPhoto != null) {
+      return;
+    }
     final String value = text.trim();
     if (value.length > 1000) {
       _photoNotice = 'Tin nhắn kèm ảnh tối đa 1.000 ký tự.';

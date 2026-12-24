@@ -23,11 +23,13 @@ class ChatPropertyCard extends StatefulWidget {
     super.key,
     required this.source,
     required this.highlighted,
+    this.label,
     this.clock,
   });
 
   final ChatSource source;
   final bool highlighted;
+  final String? label;
   final DateTime Function()? clock;
 
   @override
@@ -114,17 +116,27 @@ class _ChatPropertyCardState extends State<ChatPropertyCard> {
                       left: 10,
                       child: ChatPropertyNumberBadge(widget.source.number!),
                     ),
-                  Positioned(
-                    top: 8,
-                    right: 8,
-                    child: ChatPropertyStatusPill(
-                      label: availabilityLabel(
-                        property.availability,
-                        property.transactionType,
+                  if (widget.label != null)
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: ChatPropertyStatusPill(
+                        label: widget.label!,
+                        available: widget.label == 'Có trên TERAVA',
                       ),
-                      available: available,
                     ),
-                  ),
+                  if (widget.label == null)
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: ChatPropertyStatusPill(
+                        label: availabilityLabel(
+                          property.availability,
+                          property.transactionType,
+                        ),
+                        available: available,
+                      ),
+                    ),
                   Positioned(
                     right: 8,
                     bottom: 8,

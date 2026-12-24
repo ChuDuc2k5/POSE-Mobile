@@ -162,6 +162,8 @@ class PhotoColumn {
     legal: _photoString(json['legal']),
     propertyType: _photoString(json['property_type']),
   );
+
+  bool get isTerava => origin == 'terava';
 }
 
 class PhotoHighlight {

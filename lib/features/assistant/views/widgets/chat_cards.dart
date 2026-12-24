@@ -9,10 +9,16 @@ import '../../models/chat_models.dart';
 import 'chat_property_card.dart';
 
 class ChatPropertyCarousel extends StatefulWidget {
-  const ChatPropertyCarousel({super.key, required this.sources, this.clock});
+  const ChatPropertyCarousel({
+    super.key,
+    required this.sources,
+    this.clock,
+    this.label,
+  });
 
   final List<ChatSource> sources;
   final DateTime Function()? clock;
+  final String? label;
 
   @override
   State<ChatPropertyCarousel> createState() => ChatPropertyCarouselState();
@@ -155,6 +161,7 @@ class ChatPropertyCarouselState extends State<ChatPropertyCarousel> {
                             source: sources[index],
                             highlighted: sources[index].number == _highlighted,
                             clock: widget.clock,
+                            label: widget.label,
                           ),
                         ),
                       ),

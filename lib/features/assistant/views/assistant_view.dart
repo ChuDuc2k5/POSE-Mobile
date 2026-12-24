@@ -15,6 +15,7 @@ import 'history_drawer.dart';
 import 'widgets/chat_composer.dart';
 import 'widgets/chat_header.dart';
 import 'widgets/chat_message.dart';
+import 'widgets/photo_read_card.dart';
 import 'widgets/chat_welcome.dart';
 
 class AssistantView extends StatefulWidget {
@@ -55,6 +56,7 @@ class _AssistantViewState extends State<AssistantView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         _history.load().catchError((_) {});
+        _chat.recoverLostPhotos().catchError((_) {});
         _requestScrollToEnd();
       }
     });
@@ -131,7 +133,14 @@ class _AssistantViewState extends State<AssistantView> {
     _chat.startNew();
   }
 
+  /// A field inside an answer keeps its place when the keyboard opens.
+  bool get _editingAnswer =>
+      FocusManager.instance.primaryFocus?.context
+          ?.findAncestorWidgetOfExactType<PhotoReadCard>() !=
+      null;
+
   void _requestScrollToEnd() {
+    if (_editingAnswer) return;
     if (_userDragging || _endScrollFrames > 0 || _endScrollScheduled) return;
     _endScrollScheduled = true;
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -170,7 +179,7 @@ class _AssistantViewState extends State<AssistantView> {
   }
 
   void _chaseScrollToEnd() {
-    if (!mounted || !_scroll.hasClients || _userDragging) {
+    if (_editingAnswer || !mounted || !_scroll.hasClients || _userDragging) {
       _endScrollFrames = 0;
       return;
     }
@@ -326,6 +335,7 @@ class _AssistantViewState extends State<AssistantView> {
                   selectedChoice: selected,
                   lastFailed: index == lastFailed,
                   animate: animate,
+                  isLatestAnswer: index == lastAssistant,
                 );
                 return index == lastUser
                     ? KeyedSubtree(key: _questionKey, child: view)

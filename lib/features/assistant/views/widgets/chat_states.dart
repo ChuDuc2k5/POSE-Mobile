@@ -9,8 +9,13 @@ import '../../../../core/widgets/primary_button.dart';
 import '../../controllers/chat_controller.dart';
 
 class ChatTypingState extends StatefulWidget {
-  const ChatTypingState({super.key, required this.waking});
+  const ChatTypingState({
+    super.key,
+    required this.waking,
+    this.readingPhotos = 0,
+  });
   final bool waking;
+  final int readingPhotos;
 
   @override
   State<ChatTypingState> createState() => _ChatTypingStateState();
@@ -42,7 +47,9 @@ class _ChatTypingStateState extends State<ChatTypingState>
 
   @override
   Widget build(BuildContext context) {
-    final String label = widget.waking
+    final String label = widget.readingPhotos > 0
+        ? 'Đang đọc ${widget.readingPhotos} ảnh…'
+        : widget.waking
         ? 'Trợ lý cần thêm chút thời gian, bạn chờ nhé…'
         : 'Đang suy nghĩ…';
     return Row(

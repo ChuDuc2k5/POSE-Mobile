@@ -14,8 +14,18 @@ extension ChatControllerPhotos on ChatController {
     return _readPickedPhotos(() => photoPicker.gallery(3 - photos.length));
   }
 
-  Future<void> recoverLostPhotos() {
-    return _readPickedPhotos(photoPicker.retrieveLostData);
+  /// Photos of a picker that Android closed together with the app. Nobody asked
+  /// for them just now, so nothing is shown unless there really are some.
+  Future<void> recoverLostPhotos() async {
+    final int generation = ++_photoPreparationGeneration;
+    List<Uint8List> bytes = const <Uint8List>[];
+    try {
+      bytes = await photoPicker.retrieveLostData();
+    } catch (_) {
+      return;
+    }
+    if (bytes.isEmpty || !_isPhotoCurrent(generation)) return;
+    await _readPickedPhotos(() async => bytes);
   }
 
   Future<void> _readPickedPhotos(
@@ -119,6 +129,13 @@ extension ChatControllerPhotos on ChatController {
     final String? userId = answer.photosOf;
     if (userId == null) return const <ChatPhoto>[];
     return _findMessage(userId)?.photos ?? const <ChatPhoto>[];
+  }
+
+  ChatPhoto? photoFor(ChatMessage answer, int number) {
+    final List<ChatPhoto> available = photosFor(answer);
+    return number > 0 && number <= available.length
+        ? available[number - 1]
+        : null;
   }
 
   Future<void> _addRawPhotos(List<Uint8List> raw, int generation) async {

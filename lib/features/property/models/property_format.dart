@@ -40,6 +40,28 @@ String? bedroomsLabel(int? bedrooms) {
   return bedrooms == null || bedrooms <= 0 ? null : '$bedrooms PN';
 }
 
+String formatPhotoPrice(num value, {String? transactionType}) {
+  final double price = value.toDouble();
+  final String result;
+  if (price >= 1e9) {
+    result = '${_decimal(price / 1e9, 2)} tỷ';
+  } else if (price >= 1e6) {
+    result = '${_decimal(price / 1e6, 1)} triệu';
+  } else {
+    result = '${_grouped(price)} ₫';
+  }
+  return transactionType?.toLowerCase() == 'rent' ? '$result/tháng' : result;
+}
+
+String formatPhotoArea(num value) => '${_decimal(value.toDouble(), 1)} m²';
+
+String formatPhotoUnitPrice(num value) {
+  final double millions = value.toDouble() / 1e6;
+  return '${_decimal(millions, 1)} tr/m²';
+}
+
+String groupedPhotoNumber(num value) => _grouped(value.toDouble());
+
 String _decimal(double value, int places) {
   final double rounded = _rounded(value, places);
   final String raw = rounded.toStringAsFixed(places);
