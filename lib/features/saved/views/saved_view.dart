@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/router/app_routes.dart';
 import '../../../core/router/property_navigation.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_text_styles.dart';
@@ -15,6 +16,7 @@ import '../../appointment/views/booking_sheet.dart';
 import '../../property/controllers/favorites_controller.dart';
 import '../../property/models/property.dart';
 import '../../property/services/property_service.dart';
+import '../controllers/compare_controller.dart';
 import '../controllers/saved_controller.dart';
 import '../models/saved_property.dart';
 import 'widgets/saved_property_card.dart';
@@ -65,6 +67,7 @@ class _SavedBody extends StatelessWidget {
                 child: _list(context, controller),
               ),
             ),
+            if (controller.choosing) _CompareBar(chosen: controller.chosen),
           ],
         ),
       ),
@@ -119,7 +122,12 @@ class _SavedBody extends StatelessWidget {
           index: row.clamp(0, 5),
           child: SavedPropertyCard(
             item: item,
-            onTap: () => _open(context, controller, item.id),
+            chosen: controller.choosing && item.property != null
+                ? controller.chosen.contains(item.id)
+                : null,
+            onTap: controller.choosing
+                ? () => _choose(context, controller, item.id)
+                : () => _open(context, controller, item.id),
             onRemove: controller.favorites.isBusy(item.id)
                 ? null
                 : () => _remove(context, controller.favorites, item.id),
@@ -128,6 +136,19 @@ class _SavedBody extends StatelessWidget {
         );
       },
     );
+  }
+
+  void _choose(BuildContext context, SavedController controller, String id) {
+    if (controller.toggleChosen(id)) return;
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        const SnackBar(
+          content: Text(
+            'So sánh tối đa ${CompareController.limit} căn mỗi lần.',
+          ),
+        ),
+      );
   }
 
   Future<void> _open(
@@ -189,6 +210,15 @@ class _Filters extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
       child: Row(
         children: <Widget>[
+          if (controller.canCompare || controller.choosing) ...<Widget>[
+            ChoicePill(
+              label: controller.choosing ? 'Thôi so sánh' : 'So sánh',
+              selected: controller.choosing,
+              icon: const Icon(LucideIcons.scale, size: 15),
+              onPressed: controller.toggleChoosing,
+            ),
+            const SizedBox(width: 8),
+          ],
           MenuAnchor(
             menuChildren: <Widget>[
               for (final SavedSort value in SavedSort.values)
@@ -218,4 +248,34 @@ class _Filters extends StatelessWidget {
       ),
     );
   }
+}
+
+class _CompareBar extends StatelessWidget {
+  const _CompareBar({required this.chosen});
+
+  final List<String> chosen;
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: const BoxDecoration(
+      color: AppColors.surface,
+      border: Border(top: BorderSide(color: AppColors.line)),
+    ),
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      child: PrimaryButton(
+        label: chosen.length < 2
+            ? 'Chọn 2–${CompareController.limit} căn để so sánh'
+            : 'So sánh ${chosen.length} căn',
+        onPressed: chosen.length < 2
+            ? null
+            : () => context.push(
+                Uri(
+                  path: AppRoutePaths.compare,
+                  queryParameters: <String, String>{'ids': chosen.join(',')},
+                ).toString(),
+              ),
+      ),
+    ),
+  );
 }

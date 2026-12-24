@@ -23,6 +23,7 @@ class SavedPropertyCard extends StatelessWidget {
     required this.onBook,
     this.removeIcon = LucideIcons.bookmarkMinus,
     this.removeLabel = 'Bỏ lưu',
+    this.chosen,
   });
 
   final SavedProperty item;
@@ -31,6 +32,9 @@ class SavedPropertyCard extends StatelessWidget {
   final VoidCallback onBook;
   final IconData removeIcon;
   final String removeLabel;
+
+  /// Set while homes are being picked: tapping then selects instead of opening.
+  final bool? chosen;
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +45,9 @@ class SavedPropertyCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.line.withValues(alpha: .55)),
+        border: chosen == true
+            ? Border.all(color: AppColors.ink, width: 1.5)
+            : Border.all(color: AppColors.line.withValues(alpha: .55)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -74,6 +80,7 @@ class SavedPropertyCard extends StatelessWidget {
       container: true,
       explicitChildNodes: true,
       button: true,
+      selected: chosen,
       label: '${_title(property)}, ${priceLabel(property)}',
       onTap: onTap,
       child: HoverLift(
@@ -137,7 +144,7 @@ class SavedPropertyCard extends StatelessWidget {
                 ),
               ),
             ),
-            _bookmark(title),
+            chosen == null ? _bookmark(title) : _checkmark(),
           ],
         ),
         SizedBox(
@@ -155,7 +162,9 @@ class SavedPropertyCard extends StatelessWidget {
                   ),
                 ),
               ),
-              if (available)
+              if (available && chosen != null)
+                const SizedBox(height: 44)
+              else if (available)
                 LinkButton(onPressed: onBook, child: const Text('Đặt lịch xem'))
               else
                 Padding(
@@ -191,6 +200,15 @@ class SavedPropertyCard extends StatelessWidget {
       ),
       _bookmark('tin không còn hiển thị'),
     ],
+  );
+
+  Widget _checkmark() => Padding(
+    padding: const EdgeInsets.all(10),
+    child: Icon(
+      chosen! ? LucideIcons.circleCheck : LucideIcons.circle,
+      size: 24,
+      color: chosen! ? AppColors.ink : AppColors.line,
+    ),
   );
 
   Widget _bookmark(String title) => MotionIconButton(

@@ -30,6 +30,7 @@ import '../features/inquiry/models/inquiry.dart';
 import '../features/inquiry/views/inquiries_view.dart';
 import '../features/inquiry/views/inquiry_detail_view.dart';
 import '../features/recent/views/recent_view.dart';
+import '../features/saved/views/compare_view.dart';
 import '../features/saved/views/saved_view.dart';
 import '../features/messages/views/conversation_view.dart';
 import '../features/messages/views/messages_view.dart';
@@ -93,7 +94,7 @@ String? sessionRedirect(SessionController session, String location) {
             location.startsWith('/properties') ||
             location.startsWith(AppRoutePaths.conversations) ||
             location.startsWith(AppRoutePaths.appointments) ||
-            location == AppRoutePaths.saved ||
+            location.startsWith(AppRoutePaths.saved) ||
             location == AppRoutePaths.recent ||
             location == AppRoutePaths.deleteAccount ||
             location.startsWith(AppRoutePaths.inquiries))) {
@@ -296,6 +297,20 @@ GoRouter createRouter(AppDependencies dependencies) {
         parentNavigatorKey: rootNavigatorKey,
         path: AppRoutePaths.saved,
         pageBuilder: (c, s) => _motionPage(c, s, const SavedView()),
+      ),
+      GoRoute(
+        parentNavigatorKey: rootNavigatorKey,
+        path: AppRoutePaths.compare,
+        pageBuilder: (c, s) => _motionPage(
+          c,
+          s,
+          CompareView(
+            ids: (s.uri.queryParameters['ids'] ?? '')
+                .split(',')
+                .where((String id) => id.isNotEmpty)
+                .toList(),
+          ),
+        ),
       ),
       GoRoute(
         parentNavigatorKey: rootNavigatorKey,

@@ -5,6 +5,7 @@ import '../../property/controllers/favorites_controller.dart';
 import '../../property/models/property.dart';
 import '../../property/services/property_service.dart';
 import '../models/saved_property.dart';
+import 'compare_controller.dart';
 
 /// Every bookmark is loaded, so the type filter and price order cover the whole
 /// list: the server only returns bookmarks newest first.
@@ -22,6 +23,9 @@ class SavedController extends ChangeNotifier {
   SavedSort sort = SavedSort.newest;
   bool loading = false;
   bool loadingRest = false;
+
+  /// Null unless the customer is choosing homes to compare.
+  Set<String>? _chosen;
   String? error;
   int _run = 0;
   bool _disposed = false;
@@ -63,6 +67,32 @@ class SavedController extends ChangeNotifier {
       return prices != 0 ? prices : order[a.id]!.compareTo(order[b.id]!);
     });
     return result;
+  }
+
+  bool get choosing => _chosen != null;
+
+  List<String> get chosen => <String>[
+    for (final SavedProperty row in saved)
+      if (row.property != null && _chosen?.contains(row.id) == true) row.id,
+  ];
+
+  bool get canCompare => saved.where((row) => row.property != null).length >= 2;
+
+  void toggleChoosing() {
+    _chosen = choosing ? null : <String>{};
+    _notify();
+  }
+
+  /// False when the comparison is already full.
+  bool toggleChosen(String id) {
+    final Set<String>? values = _chosen;
+    if (values == null) return true;
+    if (!values.remove(id)) {
+      if (chosen.length >= CompareController.limit) return false;
+      values.add(id);
+    }
+    _notify();
+    return true;
   }
 
   void selectType(PropertyType? value) {
